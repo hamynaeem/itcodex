@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProjectItem } from '../models/portfolio.models';
 import { PortfolioService } from '../services/portfolio.service';
+import { GithubApkRelease, GithubReleasesService } from '../services/github-releases.service';
 import { SeoService } from '../services/seo.service';
 
 @Component({
@@ -13,9 +14,13 @@ import { SeoService } from '../services/seo.service';
 })
 export class Projects implements OnInit {
   private readonly portfolioService = inject(PortfolioService);
+  private readonly githubReleases = inject(GithubReleasesService);
   private readonly seo = inject(SeoService);
 
   readonly loading = signal(true);
+  readonly apkLoading = signal(true);
+  readonly apkRateLimited = signal(false);
+  readonly apkReleases = signal<GithubApkRelease[]>([]);
   readonly projects = signal<ProjectItem[]>([]);
   readonly activeCategory = signal<'All' | 'Full Stack' | 'Web' | 'Mobile' | 'Other'>('All');
   readonly searchQuery = signal('');
@@ -60,10 +65,41 @@ export class Projects implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.seo.update(
-      'GitHub Projects Portfolio',
-      'Explore all 22 public GitHub projects by Muhammad Hamza Naeem (hamynaeem) spanning Flutter, Angular, TypeScript, Firebase, PHP, and Python.'
+      'GitHub Projects & APK Releases',
+      'Explore all 22 public GitHub projects and downloadable Android APK releases by Muhammad Hamza Naeem (hamynaeem).'
     );
-    await this.loadProjects();
+    await Promise.all([this.loadProjects(), this.loadApkReleases(false)]);
+  }
+
+  async loadApkReleases(forceRefresh = false): Promise<void> {
+    this.apkLoading.set(true);
+    this.apkRateLimited.set(false);
+    try {
+      const result = await this.githubReleases.getApkReleases(forceRefresh);
+      this.apkReleases.set(result.items);
+      this.apkRateLimited.set(result.rateLimited);
+
+      // Automatically link detected APK releases to matching project cards
+      if (result.items.length > 0) {
+        this.projects.update((list) =>
+          list.map((project) => {
+            if (project.apkUrl || !project.githubUrl) return project;
+            const match = result.items.find(
+              (rel) => project.githubUrl!.toLowerCase().endsWith('/' + rel.repoName.toLowerCase())
+            );
+            return match ? { ...project, apkUrl: match.downloadUrl } : project;
+          })
+        );
+      }
+    } finally {
+      this.apkLoading.set(false);
+    }
+  }
+
+  formatReleaseDate(iso: string): string {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? '—' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
   async loadProjects(): Promise<void> {

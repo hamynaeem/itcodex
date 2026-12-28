@@ -204,7 +204,61 @@
                 <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 Live
               </a>
+              <a
+                *ngIf="project.apkUrl"
+                [href]="project.apkUrl"
+                download
+                class="btn-ghost btn-sm"
+              >
+                <i class="fa-brands fa-android" aria-hidden="true"></i>
+                APK
+              </a>
             </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Latest GitHub APK Releases (shown automatically when .apk assets exist) -->
+<section class="section-spacing" *ngIf="apkReleases().length > 0">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="section-eyebrow">
+          <i class="fa-brands fa-android" aria-hidden="true"></i>
+          Android Builds
+        </span>
+        <h2 class="section-heading">Latest APK Releases</h2>
+        <p class="section-lead mb-0">
+          Fresh Android builds synced directly from GitHub Releases.
+        </p>
+      </div>
+      <a routerLink="/projects" class="btn-ghost">
+        All Releases
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4" *ngFor="let rel of apkReleases()">
+        <article class="glass-panel glass-panel-hover p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <h3 class="h6 fw-bold mb-0">{{ rel.repoName }}</h3>
+            <span class="tech-chip">{{ rel.tagName }}</span>
+          </div>
+          <p class="small text-secondary-theme mb-3">
+            <code>{{ rel.fileName }}</code> &middot; {{ rel.sizeFormatted }}
+          </p>
+          <div class="mt-auto d-flex flex-wrap gap-2">
+            <a [href]="rel.downloadUrl" target="_blank" rel="noopener noreferrer" class="btn-brand btn-sm">
+              <i class="fa-brands fa-android" aria-hidden="true"></i>
+              Download APK
+            </a>
+            <a [href]="rel.releaseUrl" target="_blank" rel="noopener noreferrer" class="btn-ghost btn-sm">
+              Release
+            </a>
           </div>
         </article>
       </div>

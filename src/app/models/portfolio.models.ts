@@ -8,6 +8,7 @@ export interface ProjectItem {
   imageUrl?: string;
   githubUrl?: string;
   liveUrl?: string;
+  apkUrl?: string;
   featured: boolean;
   highlights?: string[];
   year?: string;

@@ -188,6 +188,46 @@
   color: var(--accent-success) !important;
 }
 
+.vc-apk-btn {
+  border-color: rgba(61, 220, 132, 0.45);
+  color: #3ddc84 !important;
+}
+
+.vc-apk-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(61, 220, 132, 0.12);
+  border: 1px solid rgba(61, 220, 132, 0.3);
+  color: #3ddc84;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vc-apk-badge-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(61, 220, 132, 0.14);
+  border: 1px solid rgba(61, 220, 132, 0.3);
+  color: #3ddc84;
+  font-size: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vc-apk-filename {
+  word-break: break-all;
+}
+
+.vc-apk-notice {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
 /* Modal */
 .vc-modal-backdrop {
   position: fixed;

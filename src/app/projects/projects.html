@@ -149,11 +149,128 @@
                 <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 Live
               </a>
+              <a
+                *ngIf="project.apkUrl"
+                [href]="project.apkUrl"
+                download
+                class="btn-ghost btn-sm vc-apk-btn"
+              >
+                <i class="fa-brands fa-android" aria-hidden="true"></i>
+                APK
+              </a>
             </div>
           </div>
         </article>
       </div>
     </div>
+
+    <!-- Android APK Releases Section (Auto-loaded from GitHub Releases) -->
+    <section class="vc-apk-section mt-5" aria-labelledby="apk-releases-heading">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+          <span class="section-eyebrow">
+            <i class="fa-brands fa-android" aria-hidden="true"></i>
+            Android Builds
+          </span>
+          <h2 id="apk-releases-heading" class="h3 fw-bold mb-1">
+            GitHub <span class="text-gradient">APK Releases</span>
+          </h2>
+          <p class="small text-secondary-theme mb-0">
+            Automatically synced from public GitHub Releases containing <code>.apk</code> assets under <strong>hamynaeem</strong>.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="btn-ghost btn-sm"
+          (click)="loadApkReleases(true)"
+          [disabled]="apkLoading()"
+        >
+          <i class="fa-solid fa-rotate" [class.fa-spin]="apkLoading()" aria-hidden="true"></i>
+          {{ apkLoading() ? 'Checking GitHub...' : 'Refresh APKs' }}
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div class="glass-panel p-4 text-center" *ngIf="apkLoading()">
+        <div class="spinner-border spinner-border-sm text-primary me-2" role="status">
+          <span class="visually-hidden">Checking GitHub Releases...</span>
+        </div>
+        <span class="small text-secondary-theme">Checking GitHub repositories for APK release assets...</span>
+      </div>
+
+      <!-- Rate Limit Notice -->
+      <div class="glass-panel p-4 vc-apk-notice mb-3" *ngIf="!apkLoading() && apkRateLimited()">
+        <i class="fa-solid fa-triangle-exclamation text-warning me-2" aria-hidden="true"></i>
+        <span class="small">GitHub API rate limit reached for this network. Please try again in a few minutes or open your GitHub Releases directly.</span>
+      </div>
+
+      <!-- Empty State -->
+      <div class="glass-panel p-4 p-md-5 text-center" *ngIf="!apkLoading() && apkReleases().length === 0">
+        <div class="vc-apk-empty-icon mx-auto mb-3">
+          <i class="fa-brands fa-android" aria-hidden="true"></i>
+        </div>
+        <h3 class="h6 fw-bold mb-2">No APK release assets found yet</h3>
+        <p class="small text-secondary-theme mx-auto mb-3" style="max-width: 540px;">
+          Whenever you create a <strong>GitHub Release</strong> on any public repo (e.g. <code>medibook</code>, <code>track_pro</code>, <code>cafe_bite</code>) and attach an <code>.apk</code> file, it will automatically appear here for visitors to download.
+        </p>
+        <a
+          href="https://github.com/hamynaeem?tab=repositories"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-ghost btn-sm"
+        >
+          <i class="fa-brands fa-github" aria-hidden="true"></i>
+          Open GitHub Repositories
+        </a>
+      </div>
+
+      <!-- APK Release Cards -->
+      <div class="row g-3" *ngIf="!apkLoading() && apkReleases().length > 0">
+        <div class="col-md-6 col-lg-4" *ngFor="let rel of apkReleases()">
+          <article class="glass-panel glass-panel-hover p-4 h-100 d-flex flex-column vc-apk-card">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div class="vc-apk-badge-icon">
+                  <i class="fa-brands fa-android" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <h3 class="h6 fw-bold mb-0">{{ rel.repoName }}</h3>
+                  <span class="small font-mono text-secondary-theme">{{ rel.tagName }}</span>
+                </div>
+              </div>
+              <span class="tech-chip">{{ rel.sizeFormatted }}</span>
+            </div>
+
+            <p class="small text-secondary-theme mb-3">
+              <strong>File:</strong> <code class="vc-apk-filename">{{ rel.fileName }}</code>
+            </p>
+
+            <div class="d-flex flex-wrap gap-3 small text-muted-theme mb-4">
+              <span>
+                <i class="fa-regular fa-calendar me-1" aria-hidden="true"></i>
+                {{ formatReleaseDate(rel.publishedAt) }}
+              </span>
+              <span>
+                <i class="fa-solid fa-download me-1" aria-hidden="true"></i>
+                {{ rel.downloadCount }} downloads
+              </span>
+            </div>
+
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a [href]="rel.downloadUrl" target="_blank" rel="noopener noreferrer" class="btn-brand btn-sm">
+                <i class="fa-brands fa-android" aria-hidden="true"></i>
+                Download APK
+              </a>
+              <a [href]="rel.releaseUrl" target="_blank" rel="noopener noreferrer" class="btn-ghost btn-sm">
+                <i class="fa-brands fa-github" aria-hidden="true"></i>
+                Release Notes
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
 
     <!-- Bottom CTA -->
     <div class="glass-panel p-4 p-md-5 mt-5 text-center">
@@ -244,6 +361,15 @@
         >
           <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
           Live Demo
+        </a>
+        <a
+          *ngIf="project.apkUrl"
+          [href]="project.apkUrl"
+          download
+          class="btn-ghost btn-sm vc-apk-btn"
+        >
+          <i class="fa-brands fa-android" aria-hidden="true"></i>
+          Download APK
         </a>
         <button type="button" class="btn-ghost btn-sm" (click)="closeDetails()">Close</button>
       </div>

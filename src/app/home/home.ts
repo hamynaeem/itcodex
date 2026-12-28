@@ -9,6 +9,7 @@ import {
   SERVICE_OFFERINGS,
   SKILL_CATEGORIES,
 } from '../services/portfolio.service';
+import { GithubApkRelease, GithubReleasesService } from '../services/github-releases.service';
 import { SeoService } from '../services/seo.service';
 import { PortfolioProfile, ProjectItem } from '../models/portfolio.models';
 
@@ -20,11 +21,13 @@ import { PortfolioProfile, ProjectItem } from '../models/portfolio.models';
 })
 export class Home implements OnInit {
   private readonly portfolioService = inject(PortfolioService);
+  private readonly githubReleases = inject(GithubReleasesService);
   private readonly seo = inject(SeoService);
 
   readonly profile = signal<PortfolioProfile>(DEFAULT_PROFILE);
   readonly featuredProjects = signal<ProjectItem[]>([]);
   readonly totalProjectsCount = signal(0);
+  readonly apkReleases = signal<GithubApkRelease[]>([]);
   readonly skillCategories = SKILL_CATEGORIES;
   readonly services = SERVICE_OFFERINGS.slice(0, 6);
   readonly experience = EXPERIENCE_ITEMS;
@@ -36,13 +39,15 @@ export class Home implements OnInit {
       'Personal developer portfolio of Muhammad Hamza Naeem — Full Stack, Flutter, Angular, and Firebase Developer.'
     );
 
-    const [profileData, projectsResult] = await Promise.all([
+    const [profileData, projectsResult, releasesResult] = await Promise.all([
       this.portfolioService.getProfile(),
       this.portfolioService.getProjects(true),
+      this.githubReleases.getApkReleases(false),
     ]);
 
     this.profile.set(profileData);
     this.totalProjectsCount.set(projectsResult.items.length);
+    this.apkReleases.set(releasesResult.items.slice(0, 3));
     const featured = projectsResult.items.filter((p) => p.featured);
     this.featuredProjects.set((featured.length ? featured : projectsResult.items).slice(0, 3));
   }
