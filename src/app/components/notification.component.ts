@@ -1,53 +1,39 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NotificationService, NotificationMessage } from '../services/notification.service';
+import { NotificationService } from '../services/notification.service';
 import { trigger, transition, style, animate } from '@angular/animations';
 
 @Component({
   selector: 'app-notifications',
   imports: [CommonModule],
   template: `
-    <div class="notifications-container">
-      <div 
-        *ngFor="let notification of (notificationService.notifications$ | async)" 
-        class="notification"
-        [ngClass]="'notification-' + notification.type"
+    <div class="notifications-container" role="status" aria-live="polite">
+      <div
+        *ngFor="let notification of (notificationService.notifications$ | async)"
+        class="vc-toast"
+        [ngClass]="'vc-toast-' + notification.type"
         [@slideIn]
-        (click)="removeNotification(notification.id)">
-        
-        <div class="notification-icon">
-          <svg *ngIf="notification.type === 'success'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 12l2 2 4-4"/>
-            <circle cx="12" cy="12" r="10"/>
-          </svg>
-          
-          <svg *ngIf="notification.type === 'error'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M15 9l-6 6M9 9l6 6"/>
-          </svg>
-          
-          <svg *ngIf="notification.type === 'warning'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/>
-            <line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-          
-          <svg *ngIf="notification.type === 'info'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 16v-4M12 8h.01"/>
-          </svg>
+        (click)="removeNotification(notification.id)"
+      >
+        <div class="vc-toast-icon" aria-hidden="true">
+          <i class="fa-solid fa-circle-check" *ngIf="notification.type === 'success'"></i>
+          <i class="fa-solid fa-circle-xmark" *ngIf="notification.type === 'error'"></i>
+          <i class="fa-solid fa-triangle-exclamation" *ngIf="notification.type === 'warning'"></i>
+          <i class="fa-solid fa-circle-info" *ngIf="notification.type === 'info'"></i>
         </div>
-        
-        <div class="notification-content">
-          <div class="notification-title">{{ notification.title }}</div>
-          <div class="notification-message">{{ notification.message }}</div>
+
+        <div class="vc-toast-content">
+          <div class="vc-toast-title">{{ notification.title }}</div>
+          <div class="vc-toast-message">{{ notification.message }}</div>
         </div>
-        
-        <button class="notification-close" (click)="removeNotification(notification.id); $event.stopPropagation()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
+
+        <button
+          type="button"
+          class="vc-toast-close"
+          aria-label="Dismiss notification"
+          (click)="removeNotification(notification.id); $event.stopPropagation()"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
     </div>
@@ -55,152 +41,86 @@ import { trigger, transition, style, animate } from '@angular/animations';
   styles: [`
     .notifications-container {
       position: fixed;
-      top: 20px;
+      top: 84px;
       right: 20px;
-      z-index: 10000;
+      z-index: 1100;
       pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .notification {
+    .vc-toast {
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      padding: 16px 20px;
-      margin-bottom: 12px;
-      border-radius: 12px;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 
-        0 8px 32px rgba(0, 0, 0, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      max-width: 400px;
-      min-width: 320px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg-surface-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      max-width: 390px;
+      min-width: 290px;
       cursor: pointer;
       pointer-events: all;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .notification:hover {
-      transform: translateY(-2px);
-      box-shadow: 
-        0 12px 40px rgba(0, 0, 0, 0.4),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    }
+    .vc-toast-success { border-left: 4px solid var(--accent-success); }
+    .vc-toast-error { border-left: 4px solid var(--accent-danger); }
+    .vc-toast-warning { border-left: 4px solid var(--accent-warning); }
+    .vc-toast-info { border-left: 4px solid var(--accent-secondary); }
 
-    .notification-success {
-      background: rgba(16, 185, 129, 0.15);
-      border-left: 4px solid #10b981;
-    }
+    .vc-toast-icon { font-size: 1.15rem; margin-top: 2px; }
+    .vc-toast-success .vc-toast-icon { color: var(--accent-success); }
+    .vc-toast-error .vc-toast-icon { color: var(--accent-danger); }
+    .vc-toast-warning .vc-toast-icon { color: var(--accent-warning); }
+    .vc-toast-info .vc-toast-icon { color: var(--accent-secondary); }
 
-    .notification-error {
-      background: rgba(239, 68, 68, 0.15);
-      border-left: 4px solid #ef4444;
-    }
+    .vc-toast-content { flex: 1; min-width: 0; }
+    .vc-toast-title { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
+    .vc-toast-message { font-size: 0.84rem; color: var(--text-secondary); margin-top: 2px; }
 
-    .notification-warning {
-      background: rgba(245, 158, 11, 0.15);
-      border-left: 4px solid #f59e0b;
-    }
-
-    .notification-info {
-      background: rgba(59, 130, 246, 0.15);
-      border-left: 4px solid #3b82f6;
-    }
-
-    .notification-icon {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      margin-top: 2px;
-    }
-
-    .notification-success .notification-icon {
-      color: #10b981;
-    }
-
-    .notification-error .notification-icon {
-      color: #ef4444;
-    }
-
-    .notification-warning .notification-icon {
-      color: #f59e0b;
-    }
-
-    .notification-info .notification-icon {
-      color: #3b82f6;
-    }
-
-    .notification-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .notification-title {
-      font-weight: 600;
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.95);
-      margin-bottom: 4px;
-      line-height: 1.2;
-    }
-
-    .notification-message {
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.8);
-      line-height: 1.4;
-    }
-
-    .notification-close {
-      flex-shrink: 0;
+    .vc-toast-close {
       background: none;
       border: none;
+      color: var(--text-muted);
       cursor: pointer;
-      padding: 4px;
+      padding: 2px 4px;
       border-radius: 6px;
-      color: rgba(255, 255, 255, 0.6);
-      transition: all 0.2s ease;
-      margin-top: -2px;
     }
 
-    .notification-close:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.9);
-    }
+    .vc-toast-close:hover { color: var(--text-primary); }
 
-    @media (max-width: 480px) {
+    @media (max-width: 576px) {
       .notifications-container {
-        top: 10px;
-        right: 10px;
-        left: 10px;
+        left: 12px;
+        right: 12px;
+        top: 76px;
       }
-
-      .notification {
-        min-width: auto;
+      .vc-toast {
         max-width: none;
+        min-width: 0;
       }
     }
   `],
   animations: [
     trigger('slideIn', [
       transition(':enter', [
-        style({ opacity: 0, transform: 'translateX(100%) translateY(-20px)' }),
-        animate('0.4s cubic-bezier(0.4, 0, 0.2, 1)', 
-          style({ opacity: 1, transform: 'translateX(0) translateY(0)' }))
+        style({ opacity: 0, transform: 'translateX(40px)' }),
+        animate('260ms cubic-bezier(0.2, 0.9, 0.3, 1)', style({ opacity: 1, transform: 'translateX(0)' })),
       ]),
       transition(':leave', [
-        animate('0.3s cubic-bezier(0.4, 0, 0.2, 1)', 
-          style({ opacity: 0, transform: 'translateX(100%) translateY(-20px)' }))
-      ])
-    ])
-  ]
+        animate('200ms ease', style({ opacity: 0, transform: 'translateX(40px)' })),
+      ]),
+    ]),
+  ],
 })
 export class NotificationComponent {
-  notificationService = inject(NotificationService);
+  readonly notificationService = inject(NotificationService);
 
-  removeNotification(id: string) {
+  removeNotification(id: string): void {
     this.notificationService.removeNotification(id);
   }
 }

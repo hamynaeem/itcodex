@@ -1,65 +1,106 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DEFAULT_PROFILE, PortfolioService } from '../services/portfolio.service';
+import { NotificationService } from '../services/notification.service';
+import { SeoService } from '../services/seo.service';
+import { PortfolioProfile } from '../models/portfolio.models';
 
 @Component({
   selector: 'app-contact',
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './contact.html',
-  styleUrl: './contact.css'
+  styleUrl: './contact.css',
 })
-export class Contact {
-  contactForm: FormGroup;
-  isSending = false;
-  toastMessage: string | null = null;
+export class Contact implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly portfolioService = inject(PortfolioService);
+  private readonly notifications = inject(NotificationService);
+  private readonly seo = inject(SeoService);
 
-  constructor(private fb: FormBuilder) {
-    this.contactForm = this.fb.group({
-      name: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      message: ['', Validators.required]
-    });
+  readonly profile = signal<PortfolioProfile>(DEFAULT_PROFILE);
+  readonly isSending = signal(false);
+  readonly submittedSuccess = signal(false);
+  readonly submitError = signal<string | null>(null);
+
+  readonly contactForm: FormGroup = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
+    subject: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(140)]],
+    message: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(2000)]],
+  });
+
+  async ngOnInit(): Promise<void> {
+    this.seo.update(
+      'Contact',
+      'Contact Muhammad Hamza Naeem (Vibecoder) for Flutter, Angular, Firebase, and full stack development inquiries.'
+    );
+    const data = await this.portfolioService.getProfile();
+    this.profile.set(data);
   }
 
-  private showToast(msg: string, ms = 3500) {
-    this.toastMessage = msg;
-    setTimeout(() => this.toastMessage = null, ms);
+  hasError(field: string, error?: string): boolean {
+    const control = this.contactForm.get(field);
+    if (!control || (!control.touched && !control.dirty)) {
+      return false;
+    }
+    return error ? control.hasError(error) : control.invalid;
   }
 
-  onSubmit() {
-    if (!this.contactForm.valid) {
-      this.showToast('Please fill in all fields correctly.');
+  async onSubmit(): Promise<void> {
+    this.submitError.set(null);
+    this.submittedSuccess.set(false);
+
+    if (this.contactForm.invalid) {
+      this.contactForm.markAllAsTouched();
+      this.notifications.warning('Check Your Form', 'Please complete all required fields properly.');
       return;
     }
 
-    const { name, email, message } = this.contactForm.value;
-    const phone = '923036089020'; // target WhatsApp number (country code + number)
-    const text = `Name: ${name}\nEmail: ${email}\n\nMessage: ${message}`;
-    const waAppUrl = `whatsapp://send?phone=${phone}&text=${encodeURIComponent(text)}`;
-    const waWebUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-
-    this.isSending = true;
-    this.showToast('Opening WhatsApp to send your message...');
+    this.isSending.set(true);
+    const { name, email, subject, message } = this.contactForm.value;
 
     try {
-      const a = document.createElement('a');
-      a.href = waAppUrl;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        // Fallback to web if native app did not open
-        window.open(waWebUrl, '_blank');
-        this.isSending = false;
-        this.showToast('If WhatsApp did not open, we opened the web chat.');
-      }, 900);
-    } catch (e) {
-      window.open(waWebUrl, '_blank');
-      this.isSending = false;
-      this.showToast('Opened WhatsApp web chat.');
-    }
+      const result = await this.portfolioService.submitContactMessage({
+        name,
+        email,
+        subject,
+        message,
+      });
 
-    this.contactForm.reset();
+      if (result.success) {
+        this.submittedSuccess.set(true);
+        this.contactForm.reset();
+        this.notifications.success(
+          'Message Sent',
+          'Thank you for reaching out. Your message has been saved and I will respond soon.'
+        );
+      } else {
+        const messageText =
+          result.error?.code === 'permission-denied'
+            ? 'Unable to submit right now due to Firestore security rules. Please try WhatsApp or email directly.'
+            : 'Unable to send your message right now. Please try again or reach out via WhatsApp or email.';
+        this.submitError.set(messageText);
+        this.notifications.error('Submission Failed', messageText);
+      }
+    } finally {
+      this.isSending.set(false);
+    }
+  }
+
+  getWhatsAppUrl(): string {
+    const { name, subject, message } = this.contactForm.value || {};
+    const phone = this.profile().whatsappNumber;
+    if (name || subject || message) {
+      const text = [
+        name ? `Hi Hamza, I'm ${name}.` : 'Hi Hamza,',
+        subject ? `Subject: ${subject}` : '',
+        message ? `\n${message}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+      return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    }
+    return `https://wa.me/${phone}?text=${encodeURIComponent('Hi Hamza, I would like to discuss a project.')}`;
   }
 }

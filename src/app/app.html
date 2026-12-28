@@ -1,946 +1,215 @@
-<!-- Navigation Bar -->
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow-lg glass-navbar">
-  <div class="container-fluid">
+<!-- Skip to main content for keyboard accessibility -->
+<a href="#main-content" class="skip-link visually-hidden-focusable">Skip to main content</a>
+
+<!-- Primary Navigation -->
+<header class="vc-header no-print">
+  <nav class="vc-navbar container" aria-label="Main navigation">
     <!-- Brand -->
-    <a class="navbar-brand fw-bold text-uppercase" routerLink="/Home">itcodex <style> 
-  .navbar-brand::after {
-    color: black;
-  }
-    </style></a>
+    <a class="vc-brand" routerLink="/home" (click)="closeMobileMenu()">
+      <span class="vc-brand-mark" aria-hidden="true">V</span>
+      <span class="vc-brand-text">
+        <span class="vc-brand-name">Vibecoder</span>
+        <span class="vc-brand-tag">Dev Portfolio</span>
+      </span>
+    </a>
 
-    <!-- Mobile Toggle -->
-    <button class="navbar-toggler" type="button"
-      aria-controls="navbarNav" aria-expanded="false"
-      aria-label="Toggle navigation"
-      onclick="(function(el){var nav=document.getElementById('navbarNav');var expanded=el.getAttribute('aria-expanded')==='true'; if(nav){nav.classList.toggle('show');} el.setAttribute('aria-expanded', (!expanded).toString()); el.classList.toggle('active'); })(this)">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+    <!-- Desktop Navigation Links -->
+    <ul class="vc-nav-links d-none d-lg-flex">
+      <li *ngFor="let link of navLinks">
+        <a [routerLink]="link.path" routerLinkActive="active" class="vc-nav-link">{{ link.label }}</a>
+      </li>
+    </ul>
 
-    <!-- Navbar Links -->
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav mx-auto">
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/Home">Home</a>
-        </li>
+    <!-- Right Actions -->
+    <div class="vc-nav-actions">
+      <!-- Theme Switcher -->
+      <button
+        type="button"
+        class="vc-icon-btn"
+        (click)="toggleTheme()"
+        [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+        [title]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+      >
+        <i class="fa-solid" [ngClass]="themeService.theme() === 'dark' ? 'fa-sun' : 'fa-moon'" aria-hidden="true"></i>
+      </button>
 
-        <!-- Dropdown with animation -->
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/Services">Services</a>
-        </li>
+      <!-- Auth Actions (Desktop) -->
+      <ng-container *ngIf="!(isAuthenticated$ | async); else authedMenu">
+        <a routerLink="/login" class="vc-login-link d-none d-lg-inline-flex" aria-label="Admin login">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i>
+          <span>Admin</span>
+        </a>
+      </ng-container>
 
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/Contact">Contact</a>
-        </li>
+      <ng-template #authedMenu>
+        <div class="vc-account-dropdown d-none d-lg-block">
+          <button
+            type="button"
+            class="vc-account-btn"
+            (click)="toggleAccountMenu()"
+            [attr.aria-expanded]="isAccountMenuOpen()"
+            aria-haspopup="menu"
+          >
+            <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+            <span *ngIf="user$ | async as currentUser" class="vc-account-name">
+              {{ currentUser.displayName || currentUser.email }}
+            </span>
+            <i class="fa-solid fa-chevron-down small" aria-hidden="true"></i>
+          </button>
 
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/About">About Us</a>
-        </li>
-         <li class="nav-item">
-          <a class="nav-link" routerLink="/Resume">Resume</a>
+          <div class="vc-dropdown-menu" *ngIf="isAccountMenuOpen()" role="menu">
+            <a routerLink="/admin" *ngIf="isAdmin$ | async" class="vc-dropdown-item" role="menuitem" (click)="isAccountMenuOpen.set(false)">
+              <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+              Admin Dashboard
+            </a>
+            <button type="button" class="vc-dropdown-item vc-dropdown-danger" role="menuitem" (click)="logout()">
+              <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- Mobile Hamburger -->
+      <button
+        type="button"
+        class="vc-icon-btn d-lg-none"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="isMobileMenuOpen()"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+      >
+        <i class="fa-solid" [ngClass]="isMobileMenuOpen() ? 'fa-xmark' : 'fa-bars'" aria-hidden="true"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-nav-drawer" class="vc-mobile-drawer d-lg-none" *ngIf="isMobileMenuOpen()">
+    <div class="container py-3">
+      <ul class="vc-mobile-links">
+        <li *ngFor="let link of navLinks">
+          <a [routerLink]="link.path" routerLinkActive="active" (click)="closeMobileMenu()">
+            {{ link.label }}
+          </a>
         </li>
       </ul>
 
-      <!-- Search -->
-      <form class="d-flex glass-search" role="search">
-        <input class="form-control me-2 glass-input" type="search" placeholder="Search" aria-label="Search">
-        <button class="btn btn-outline-light glass-btn" type="submit">Search</button>
-      </form>
-
-      <!-- Auth Section -->
-      <div class="navbar-nav ms-3">
-        <!-- Show when NOT authenticated -->
-        <li class="nav-item" *ngIf="!(isAuthenticated$ | async)">
-          <a class="nav-link" routerLink="/user">Login / Sign Up</a>
-        </li>
-        
-        <!-- Show when authenticated -->
-        <ng-container *ngIf="isAuthenticated$ | async">
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <span *ngIf="user$ | async as user">{{ user.displayName || user.email }}</span>
-            </a>
-            <ul class="dropdown-menu glass-dropdown" aria-labelledby="navbarDropdown">
-              <li><a class="dropdown-item" href="#" routerLink="/firebase">Dashboard</a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item" href="#" (click)="logout()">Logout</a></li>
-            </ul>
-          </li>
+      <div class="vc-mobile-footer">
+        <ng-container *ngIf="!(isAuthenticated$ | async); else mobileAuthed">
+          <a routerLink="/login" class="btn-ghost w-100" (click)="closeMobileMenu()">
+            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            Admin Login
+          </a>
         </ng-container>
+        <ng-template #mobileAuthed>
+          <a routerLink="/admin" *ngIf="isAdmin$ | async" class="btn-brand w-100 mb-2" (click)="closeMobileMenu()">
+            <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+            Admin Dashboard
+          </a>
+          <button type="button" class="btn-ghost w-100" (click)="logout()">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+            Sign Out
+          </button>
+        </ng-template>
       </div>
-
     </div>
   </div>
-</nav>
+</header>
 
-<!-- Mobile nav overlay (shown when menu open) -->
-<div id="navOverlay" class="nav-overlay" onclick="(function(){var nav=document.getElementById('navbarNav');var togg=document.querySelector('.navbar-toggler'); if(nav && nav.classList.contains('show')){nav.classList.remove('show'); togg.setAttribute('aria-expanded','false'); togg.classList.remove('active'); } })()"></div>
+<!-- Main Content -->
+<main id="main-content" class="vc-main">
+  <router-outlet></router-outlet>
+</main>
 
-<!-- Angular Router Outlet -->
-<router-outlet></router-outlet>
-
-<!-- Notification Component -->
+<!-- Toast Notifications -->
 <app-notifications></app-notifications>
 
-<footer class="glass-footer-modern" *ngIf="showFooter">
-  <div class="footer-content">
-    <!-- Main Footer Content -->
-    <div class="footer-main">
-      <div class="container">
-        <div class="row gy-5">
-          
-          <!-- Brand Section -->
-          <div class="col-lg-4 col-md-6">
-            <div class="footer-brand">
-              <div class="brand-logo">
-                <h2 class="brand-title">SoftCode</h2>
-                <div class="brand-subtitle">Digital Innovation</div>
-              </div>
-              <p class="brand-description">
-                Creating smart web & app solutions for your digital future. 
-                Transforming ideas into powerful digital experiences.
-              </p>
-              <div class="footer-contact">
-                <div class="contact-item">
-                  <i class="fas fa-envelope"></i>
-                  <span>ftech1942@gmail.com</span>
-                </div>
-                <div class="contact-item">
-                  <i class="fas fa-phone"></i>
-                  <span>+92 303 6089020</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Links -->
-          <div class="col-lg-2 col-md-6">
-            <div class="footer-links">
-              <h6 class="footer-title">Quick Links</h6>
-              <ul class="footer-menu">
-                <li><a routerLink="/" routerLinkActive="active">Home</a></li>
-                <li><a routerLink="/services" routerLinkActive="active">Services</a></li>
-                <li><a routerLink="/about" routerLinkActive="active">About Us</a></li>
-                <li><a routerLink="/contact" routerLinkActive="active">Contact</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- Services -->
-          <div class="col-lg-2 col-md-6">
-            <div class="footer-links">
-              <h6 class="footer-title">Services</h6>
-              <ul class="footer-menu">
-                <li><a href="#">Web Development</a></li>
-                <li><a href="#">Mobile Apps</a></li>
-                <li><a href="#">UI/UX Design</a></li>
-                <li><a href="#">Consulting</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- Resources -->
-          <div class="col-lg-2 col-md-6">
-            <div class="footer-links">
-              <h6 class="footer-title">Resources</h6>
-              <ul class="footer-menu">
-                <li><a href="#">Blog</a></li>
-                <li><a href="#">Documentation</a></li>
-                <li><a href="#">Support</a></li>
-                <li><a href="#">Privacy Policy</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- Social & Newsletter -->
-          <div class="col-lg-2 col-md-6">
-            <div class="footer-social">
-              <h6 class="footer-title">Stay Connected</h6>
-              <div class="social-links">
-                <a href="https://facebook.com" target="_blank" rel="noopener" class="social-link" title="Facebook">
-                  <i class="fab fa-facebook-f"></i>
-                </a>
-                <a href="https://twitter.com" target="_blank" rel="noopener" class="social-link" title="Twitter">
-                  <i class="fab fa-twitter"></i>
-                </a>
-                <a href="https://instagram.com" target="_blank" rel="noopener" class="social-link" title="Instagram">
-                  <i class="fab fa-instagram"></i>
-                </a>
-                <a href="https://github.com/hamynaeem" target="_blank" rel="noopener" class="social-link" title="GitHub">
-                  <i class="fab fa-github"></i>
-                </a>
-                <a href="https://linkedin.com" target="_blank" rel="noopener" class="social-link" title="LinkedIn">
-                  <i class="fab fa-linkedin-in"></i>
-                </a>
-              </div>
-              
-              <!-- Newsletter -->
-              <div class="newsletter-section">
-                <p class="newsletter-text">Subscribe for updates</p>
-                <form class="newsletter-form">
-                  <input type="email" placeholder="Enter your email" class="newsletter-input">
-                  <button type="submit" class="newsletter-btn" title="Subscribe to newsletter">
-                    <span class="visually-hidden">Subscribe</span>
-                    <i class="fas fa-paper-plane"></i>
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-
+<!-- Footer -->
+<footer class="vc-footer no-print" *ngIf="showFooter()">
+  <div class="container">
+    <div class="row g-4 pb-4">
+      <!-- Brand Column -->
+      <div class="col-lg-4 col-md-6">
+        <div class="vc-brand mb-3">
+          <span class="vc-brand-mark" aria-hidden="true">V</span>
+          <span class="vc-brand-text">
+            <span class="vc-brand-name">Vibecoder</span>
+            <span class="vc-brand-tag">{{ profile.fullName }}</span>
+          </span>
         </div>
+        <p class="vc-footer-desc">
+          Full Stack Developer building reliable Flutter mobile apps, modern Angular web applications, and Firebase-powered backends.
+        </p>
+        <div class="vc-footer-social">
+          <a [href]="profile.githubUrl" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+          </a>
+          <a [href]="profile.linkedinUrl" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
+            <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+          </a>
+          <a [href]="'https://wa.me/' + profile.whatsappNumber" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+          </a>
+          <a [href]="'mailto:' + profile.email" aria-label="Send email" title="Email">
+            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="col-lg-2 col-md-6 col-6">
+        <h3 class="vc-footer-heading">Portfolio</h3>
+        <ul class="vc-footer-list">
+          <li><a routerLink="/home">Home</a></li>
+          <li><a routerLink="/about">About</a></li>
+          <li><a routerLink="/skills">Skills</a></li>
+          <li><a routerLink="/projects">Projects</a></li>
+        </ul>
+      </div>
+
+      <!-- More Links -->
+      <div class="col-lg-2 col-md-6 col-6">
+        <h3 class="vc-footer-heading">Explore</h3>
+        <ul class="vc-footer-list">
+          <li><a routerLink="/services">Services</a></li>
+          <li><a routerLink="/resume">Resume</a></li>
+          <li><a routerLink="/flutter">Flutter Dev</a></li>
+          <li><a routerLink="/website">Angular Dev</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact Details -->
+      <div class="col-lg-4 col-md-6">
+        <h3 class="vc-footer-heading">Get in Touch</h3>
+        <ul class="vc-footer-contact">
+          <li>
+            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+            <a [href]="'mailto:' + profile.email">{{ profile.email }}</a>
+          </li>
+          <li>
+            <i class="fa-solid fa-phone" aria-hidden="true"></i>
+            <a [href]="'tel:' + profile.phone">{{ profile.phone }}</a>
+          </li>
+          <li>
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            <span>{{ profile.location }}</span>
+          </li>
+        </ul>
+        <a routerLink="/contact" class="btn-brand btn-sm mt-3">
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+          Start a Conversation
+        </a>
       </div>
     </div>
 
-    <!-- Footer Bottom -->
-    <div class="footer-bottom">
-      <div class="container">
-        <div class="footer-bottom-content">
-          <div class="copyright">
-            <p>&copy; 2025 SoftCode. All rights reserved.</p>
-          </div>
-          <div class="footer-bottom-links">
-            <a href="#">Terms of Service</a>
-            <a href="#">Privacy Policy</a>
-            <a href="#">Cookie Policy</a>
-          </div>
-        </div>
+    <div class="vc-footer-bottom">
+      <p class="mb-0">&copy; {{ currentYear }} Vibecoder &middot; {{ profile.fullName }}. All rights reserved.</p>
+      <div class="vc-footer-bottom-links">
+        <a routerLink="/resume">Resume</a>
+        <a routerLink="/contact">Contact</a>
+        <a routerLink="/login">Admin</a>
       </div>
-    </div>
-
-    <!-- Decorative Elements -->
-    <div class="footer-decoration">
-      <div class="decoration-circle decoration-circle-1"></div>
-      <div class="decoration-circle decoration-circle-2"></div>
-      <div class="decoration-circle decoration-circle-3"></div>
     </div>
   </div>
 </footer>
-<style>
-  :root{
-    --bg-1: #f6f8fb;
-    --accent: #8a2be2;
-    --muted: #64748b;
-    --glass: rgba(255,255,255,0.6);
-    --glass-strong: rgba(255,255,255,0.85);
-    --card-shadow: 0 10px 30px rgba(19, 24, 36, 0.08);
-    --radius-lg: 18px;
-    --radius-md: 12px;
-    --max-width: 1180px;
-  }
-
-  /* Liquid Glass Background Animation (subtle) */
-  body {
-    background: linear-gradient(180deg, #f4f7fb 0%, #eef2fb 50%, #f9fbff 100%);
-    color: #0f172a;
-    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
-    -webkit-font-smoothing:antialiased;
-    -moz-osx-font-smoothing:grayscale;
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-  }
-
-  @keyframes liquidGradient {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  /* Simple Navbar */
-  .glass-navbar {
-    background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-    backdrop-filter: blur(8px) saturate(120%);
-    border-radius: 0 0 var(--radius-md) var(--radius-md);
-    padding: 0.45rem 0;
-    box-shadow: var(--card-shadow);
-  }
-
-  .glass-navbar .navbar-brand {
-    color: var(--accent);
-    font-weight: 800;
-    letter-spacing: 1px;
-    padding-left: 0.75rem;
-  }
-
-  .glass-navbar .nav-link {
-    color: #0f172a !important;
-    padding: 10px 16px;
-    margin: 0 6px;
-    border-radius: 10px;
-    transition: all 0.25s cubic-bezier(.2,.9,.3,1);
-    background: transparent;
-    font-weight: 600;
-  }
-
-  .glass-navbar .nav-link:hover,
-  .glass-navbar .nav-link.active {
-    background: linear-gradient(90deg, rgba(138,43,226,0.12), rgba(138,43,226,0.08));
-    color: var(--accent) !important;
-    transform: translateY(-2px);
-  }
-
-  .glass-navbar .navbar-toggler {
-    border: none;
-    background: transparent;
-    width: 46px;
-    height: 46px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-
-  /* Animated burger lines */
-  .navbar-toggler-icon {
-    width: 22px;
-    height: 2px;
-    background: black !important;
-    display: block;
-    position: relative;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-  }
-  .navbar-toggler-icon::before,
-  .navbar-toggler-icon::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    width: 22px;
-    height: 2px;
-    background: black !important;
-    transition: transform .3s ease, opacity .2s ease;
-  }
-  .navbar-toggler-icon::before { top: -7px; }
-  .navbar-toggler-icon::after { top: 7px; }
-  .navbar-toggler.active .navbar-toggler-icon { background: transparent; }
-  .navbar-toggler.active .navbar-toggler-icon::before { transform: translateY(7px) rotate(45deg); }
-  .navbar-toggler.active .navbar-toggler-icon::after { transform: translateY(-7px) rotate(-45deg); }
-
-  /* Search Form */
-  .glass-search {
-    background: rgba(255,255,255,0.6);
-    border-radius: 999px;
-    padding: 6px;
-    border: 1px solid rgba(16,24,40,0.04);
-    box-shadow: 0 6px 18px rgba(16,24,40,0.04);
-    align-items: center;
-  }
-
-  .glass-input {
-    background: transparent !important;
-    border: none;
-    color: #0f172a !important;
-    border-radius: 8px;
-    padding: 6px 10px;
-  }
-
-  .glass-input::placeholder {
-    color: black
-  }
-
-  .glass-input:focus {
-    background: rgba(255, 255, 255, 0.15) !important;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
-    color: black
-  }
-
-  .glass-btn {
-    background: linear-gradient(90deg, var(--accent), #6e2be6);
-    color: black;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 999px;
-    box-shadow: 0 8px 20px rgba(138,43,226,0.12);
-    transition: transform .18s ease, box-shadow .18s ease;
-  }
-
-  .glass-btn:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(138,43,226,0.14); }
-  /* Mobile nav overlay */
-  .nav-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(6,8,15,0.45);
-    z-index: 90;
-    display: none;
-    backdrop-filter: blur(2px);
-  }
-  .navbar-collapse.show ~ .nav-overlay,
-  .nav-overlay.show {
-    display: block;
-  }
-
-
-  /* Dropdown */
-  .glass-navbar .dropdown-menu {
-    background-color: #343a40;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-  }
-
-  .glass-navbar .dropdown-item {
-    color: #fff;
-  }
-
-  .glass-navbar .dropdown-item:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: #fff;
-  }
-
-  .glass-navbar .dropdown-divider {
-    border-color: rgba(255, 255, 255, 0.15);
-  }
-
-  /* Collapse functionality */
-  .navbar-collapse {
-    display: none;
-  }
-
-  .navbar-collapse.show {
-    display: block;
-  }
-
-  @media (min-width: 992px) {
-    .navbar-collapse {
-      display: flex !important;
-    }
-  }
-
-  /* Mobile Responsive */
-  @media (max-width: 991.98px) {
-    .glass-navbar .navbar-collapse {
-      background: #343a40;
-      border-radius: 4px;
-      margin-top: 10px;
-      padding: 15px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .glass-navbar .nav-item {
-      margin: 5px 0;
-    }
-
-    .glass-navbar .nav-link {
-      padding: 10px 15px;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 4px;
-      margin: 3px 0;
-    }
-
-    .glass-navbar .nav-link:hover {
-      background: rgba(255, 255, 255, 0.15);
-    }
-
-    .glass-search {
-      margin: 15px 0;
-    }
-
-    .glass-navbar .navbar-nav.ms-3 {
-      margin-left: 0 !important;
-      margin-top: 15px;
-      padding-top: 15px;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .glass-navbar .dropdown-menu {
-      position: static !important;
-      background: rgba(0, 0, 0, 0.2);
-      margin-top: 5px;
-      border-radius: 4px;
-    }
-  }
-
-  /* Modern Footer Redesign */
-  .glass-footer-modern {
-    position: relative;
-    margin: 40px 8px 18px;
-    background: linear-gradient(135deg, 
-      rgba(255, 255, 255, 0.1),
-      rgba(255, 255, 255, 0.05)
-    );
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    backdrop-filter: blur(18px) saturate(150%);
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 
-      0 8px 30px rgba(15, 23, 42, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    overflow: hidden;
-  }
-
-  .footer-content {
-    position: relative;
-    z-index: 2;
-  }
-
-  .footer-main {
-    padding: 60px 0 40px;
-  }
-
-  .footer-brand {
-    margin-bottom: 30px;
-  }
-
-  .brand-logo {
-    margin-bottom: 20px;
-  }
-
-  .brand-title {
-    font-size: 1.8rem;
-    font-weight: 800;
-    color: #000 !important;
-    margin: 0;
-    text-shadow: 
-      0 0 30px rgba(255, 255, 255, 0.8),
-      0 0 60px rgba(138, 43, 226, 0.3);
-    background: linear-gradient(135deg, #000, #333);
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
-
-  .brand-subtitle {
-    font-size: 0.9rem;
-    color: #000 !important;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 500;
-  }
-
-  .brand-description {
-    color: #000 !important;
-    line-height: 1.6;
-    margin-bottom: 25px;
-    font-size: 0.95rem;
-  }
-
-  .footer-contact {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .contact-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: #000 !important;
-    font-size: 0.9rem;
-  }
-
-  .contact-item i {
-    width: 16px;
-    color: rgba(138, 43, 226, 0.8);
-    font-size: 14px;
-  }
-
-  .footer-title {
-    color: #000 !important;
-    font-weight: 600;
-    font-size: 1.1rem;
-    margin-bottom: 20px;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    position: relative;
-  }
-
-  .footer-title::after {
-    content: '';
-    position: absolute;
-    bottom: -5px;
-    left: 0;
-    width: 30px;
-    height: 2px;
-    background: linear-gradient(90deg, #ee7752, #e73c7e, #23a6d5);
-    border-radius: 2px;
-  }
-
-  .footer-menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .footer-menu li a {
-    color: #000 !important;
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: all 0.3s ease;
-    padding: 5px 0;
-    display: inline-block;
-    position: relative;
-  }
-
-  .footer-menu li a:hover {
-    color: #000 !important;
-    transform: translateX(5px);
-  }
-
-  .social-links {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 18px;
-    flex-wrap: wrap;
-  }
-
-  .social-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    background: white;
-    border-radius: 10px;
-    border: 1px solid rgba(16,24,40,0.04);
-    color: var(--muted) !important;
-    text-decoration: none;
-    transition: transform .18s ease, box-shadow .18s ease;
-    box-shadow: 0 6px 18px rgba(16,24,40,0.04);
-  }
-
-  .social-link:hover {
-    transform: translateY(-3px) scale(1.1);
-    background: linear-gradient(135deg, 
-      rgba(138, 43, 226, 0.3),
-      rgba(138, 43, 226, 0.1)
-    );
-    box-shadow: 0 8px 25px rgba(138, 43, 226, 0.4);
-    color: #000 !important;
-  }
-
-  .newsletter-section {
-    margin-top: 20px;
-  }
-
-  .newsletter-text {
-    color: #000 !important;
-    font-size: 0.9rem;
-    margin-bottom: 15px;
-    font-weight: 500;
-  }
-
-  .newsletter-form {
-    display: flex;
-    background: linear-gradient(135deg, 
-      rgba(255, 255, 255, 0.15),
-      rgba(255, 255, 255, 0.05)
-    );
-    border-radius: 25px;
-    padding: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 4px 15px rgba(31, 38, 135, 0.2);
-  }
-
-  .newsletter-input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    padding: 12px 16px;
-    color: #0f172a !important;
-    font-size: 0.95rem;
-    outline: none;
-    border-radius: 12px;
-  }
-
-  .newsletter-input::placeholder {
-    color: rgba(0, 0, 0, 0.8) !important;
-  }
-
-  .newsletter-btn {
-    background: linear-gradient(90deg, var(--accent), #6e2be6);
-    border: none;
-    width: 44px;
-    height: 40px;
-    border-radius: 10px;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform .18s ease, box-shadow .18s ease;
-    box-shadow: 0 10px 26px rgba(138, 43, 226, 0.12);
-  }
-
-  .newsletter-btn:hover {
-    transform: scale(1.1);
-    box-shadow: 0 6px 20px rgba(138, 43, 226, 0.5);
-  }
-
-  .footer-bottom {
-    background: linear-gradient(135deg, 
-      rgba(0, 0, 0, 0.1),
-      rgba(0, 0, 0, 0.05)
-    );
-    padding: 25px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .footer-bottom-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-
-  .copyright {
-    color: #000 !important;
-    font-size: 0.9rem;
-  }
-
-  .footer-bottom-links {
-    display: flex;
-    gap: 25px;
-    flex-wrap: wrap;
-  }
-
-  .footer-bottom-links a {
-    color: #000 !important;
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: all 0.3s ease;
-  }
-
-  .footer-bottom-links a:hover {
-    color: #000 !important;
-    text-decoration: underline;
-  }
-
-  .footer-decoration {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .decoration-circle {
-    position: absolute;
-    border-radius: 50%;
-    background: radial-gradient(circle, 
-      rgba(138, 43, 226, 0.15) 0%,
-      transparent 70%
-    );
-    animation: decorationFloat 15s ease-in-out infinite;
-  }
-
-  .decoration-circle-1 {
-    width: 200px;
-    height: 200px;
-    top: 10%;
-    right: 5%;
-    animation-delay: 0s;
-  }
-
-  .decoration-circle-2 {
-    width: 150px;
-    height: 150px;
-    bottom: 20%;
-    left: 10%;
-    animation-delay: -5s;
-  }
-
-  .decoration-circle-3 {
-    width: 100px;
-    height: 100px;
-    top: 60%;
-    right: 20%;
-    animation-delay: -10s;
-  }
-
-  @keyframes decorationFloat {
-    0%, 100% { 
-      transform: translate(0, 0) scale(1);
-      opacity: 0.3;
-    }
-    50% { 
-      transform: translate(20px, -20px) scale(1.1);
-      opacity: 0.1;
-    }
-  }
-
-  /* Responsive Design */
-  @media (max-width: 768px) {
-    .glass-footer-modern {
-      margin: 30px 10px 10px;
-      border-radius: 20px;
-    }
-    
-    .footer-main {
-      padding: 40px 0 30px;
-    }
-    
-    .brand-title {
-      font-size: 2rem;
-    }
-    
-    .footer-bottom-content {
-      flex-direction: column;
-      text-align: center;
-    }
-    
-    .social-links {
-      justify-content: center;
-    }
-  }
-
-  /* Router outlet container */
-  router-outlet + * {
-    min-height: calc(100vh - 200px);
-    position: relative;
-  }
-
-  /* Extra mobile improvements */
-  @media (max-width: 768px) {
-    /* Make search full width and easier to tap */
-    .glass-search {
-      width: 100%;
-      display: flex;
-      gap: 8px;
-    }
-
-    .glass-search .glass-input {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    /* Increase navbar link hit area for touch */
-    .glass-navbar .nav-link {
-      padding: 12px 16px;
-      font-size: 1rem;
-    }
-
-    /* Stack footer columns and increase spacing */
-    .footer-main .row {
-      gap: 30px;
-    }
-
-    .footer-brand, .footer-links, .footer-social {
-      text-align: center;
-    }
-
-    .social-links {
-      justify-content: center;
-    }
-
-    .social-link {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-    }
-
-    .newsletter-form {
-      gap: 8px;
-    }
-
-    .newsletter-input {
-      min-width: 0;
-    }
-  }
-
-  @media (max-width: 576px) {
-    /* Tighter footer and larger touch targets */
-    .glass-footer-modern {
-      margin: 18px 8px 8px;
-      border-radius: 14px;
-    }
-
-    .brand-title {
-      font-size: 1.6rem;
-    }
-
-    .footer-menu li a {
-      font-size: 0.95rem;
-      display: block;
-      padding: 8px 0;
-    }
-
-    .social-link {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-    }
-
-    /* Ensure the navbar collapse covers full width on mobile */
-    .navbar-collapse {
-      width: 100%;
-      left: 0;
-      right: 0;
-    }
-
-    .glass-navbar .nav-link {
-      font-size: 1.05rem;
-    }
-
-    /* Improve router-outlet spacing on small screens */
-    router-outlet + * {
-      min-height: calc(100vh - 160px);
-    }
-  }
-</style>
-
-<script>
-  // Simple Mobile Navigation Functionality
-  document.addEventListener('DOMContentLoaded', function() {
-    const navbarToggler = document.querySelector('.navbar-toggler');
-    const navbarCollapse = document.querySelector('.navbar-collapse');
-    const navLinks = document.querySelectorAll('.nav-link');
-    const navOverlay = document.getElementById('navOverlay');
-    
-    // Auto-close mobile menu when clicking nav links
-    navLinks.forEach(link => {
-      link.addEventListener('click', function(e) {
-        // Only close if it's a mobile view and menu is open
-        if (window.innerWidth <= 991.98 && navbarCollapse.classList.contains('show')) {
-          // Simple toggle without Bootstrap dependency
-          navbarCollapse.classList.remove('show');
-          navbarToggler.setAttribute('aria-expanded', 'false');
-          navbarToggler.classList.remove('active');
-        }
-      });
-    });
-
-    // Handle toggler click
-    if (navbarToggler) {
-      navbarToggler.addEventListener('click', function() {
-        const isExpanded = this.getAttribute('aria-expanded') === 'true';
-
-        if (isExpanded) {
-          navbarCollapse.classList.remove('show');
-          this.setAttribute('aria-expanded', 'false');
-          this.classList.remove('active');
-          if(navOverlay) navOverlay.classList.remove('show');
-        } else {
-          navbarCollapse.classList.add('show');
-          this.setAttribute('aria-expanded', 'true');
-          this.classList.add('active');
-          if(navOverlay) navOverlay.classList.add('show');
-        }
-      });
-    }
-
-    // Handle window resize to ensure proper behavior
-    window.addEventListener('resize', function() {
-      if (window.innerWidth > 991.98 && navbarCollapse.classList.contains('show')) {
-        navbarCollapse.classList.remove('show');
-        navbarToggler.setAttribute('aria-expanded', 'false');
-        navbarToggler.classList.remove('active');
-      }
-    });
-
-    // Click outside to close mobile menu
-    document.addEventListener('click', function(event) {
-      const isClickInsideNav = navbarCollapse && (navbarCollapse.contains(event.target) || 
-                              (navbarToggler && navbarToggler.contains(event.target)));
-
-      if (!isClickInsideNav && navbarCollapse && navbarCollapse.classList.contains('show') && window.innerWidth <= 991.98) {
-        navbarCollapse.classList.remove('show');
-        navbarToggler.setAttribute('aria-expanded', 'false');
-        navbarToggler.classList.remove('active');
-        if(navOverlay) navOverlay.classList.remove('show');
-      }
-    });
-  });
-</script>

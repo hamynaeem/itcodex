@@ -1,0 +1,193 @@
+<section class="page-wrapper">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-4 mb-5 animate-fade-up">
+      <div>
+        <span class="section-eyebrow">
+          <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+          Projects
+        </span>
+        <h1 class="section-heading">
+          Selected <span class="text-gradient">Work</span>
+        </h1>
+        <p class="section-lead mb-0">
+          Real-world applications built across mobile, web, and full stack architectures.
+        </p>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="vc-filter-group" role="tablist" aria-label="Filter projects by category">
+        <button
+          type="button"
+          class="vc-filter-btn"
+          *ngFor="let category of categories"
+          [class.active]="activeCategory() === category"
+          (click)="setCategory(category)"
+          role="tab"
+          [attr.aria-selected]="activeCategory() === category"
+        >
+          {{ category }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="text-center py-5" *ngIf="loading()">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading projects...</span>
+      </div>
+      <p class="text-secondary-theme mt-3 mb-0">Loading projects...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="glass-panel p-5 text-center" *ngIf="!loading() && filteredProjects().length === 0">
+      <i class="fa-solid fa-box-open fa-2x text-muted-theme mb-3" aria-hidden="true"></i>
+      <h2 class="h5">No projects in this category yet</h2>
+      <p class="small text-secondary-theme mb-3">Try selecting another category to view available work.</p>
+      <button type="button" class="btn-ghost btn-sm" (click)="setCategory('All')">Show All Projects</button>
+    </div>
+
+    <!-- Projects Grid -->
+    <div class="row g-4" *ngIf="!loading() && filteredProjects().length > 0">
+      <div class="col-lg-4 col-md-6" *ngFor="let project of filteredProjects()">
+        <article class="glass-panel glass-panel-hover vc-proj-card h-100">
+          <div class="vc-proj-image">
+            <img
+              [src]="project.imageUrl || 'assets/image/s1.jpg'"
+              [alt]="project.title + ' screenshot'"
+              loading="lazy"
+            />
+            <span class="vc-proj-cat">{{ project.category }}</span>
+          </div>
+
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <h2 class="h5 mb-0">{{ project.title }}</h2>
+              <span class="small font-mono text-muted-theme" *ngIf="project.year">{{ project.year }}</span>
+            </div>
+
+            <p class="small text-secondary-theme mb-3">{{ project.summary }}</p>
+
+            <div class="d-flex flex-wrap gap-1 mb-4">
+              <span class="tech-chip" *ngFor="let tech of project.technologies">{{ tech }}</span>
+            </div>
+
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <button type="button" class="btn-brand btn-sm" (click)="openDetails(project)">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                Details
+              </button>
+              <a
+                *ngIf="project.githubUrl"
+                [href]="project.githubUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-ghost btn-sm"
+              >
+                <i class="fa-brands fa-github" aria-hidden="true"></i>
+                Code
+              </a>
+              <a
+                *ngIf="project.liveUrl"
+                [href]="project.liveUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-ghost btn-sm"
+              >
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                Live Demo
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div class="glass-panel p-4 p-md-5 mt-5 text-center">
+      <h2 class="h4 fw-bold mb-2">Need a custom mobile or web application?</h2>
+      <p class="small text-secondary-theme mb-4">
+        I'm available to discuss new Flutter, Angular, and Firebase projects.
+      </p>
+      <a routerLink="/contact" class="btn-brand">
+        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+        Start a Project
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Project Details Modal -->
+<div
+  class="vc-modal-backdrop"
+  *ngIf="selectedProject() as project"
+  (click)="closeDetails()"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="'modal-title-' + project.id"
+>
+  <div class="glass-panel vc-modal-card" (click)="$event.stopPropagation()">
+    <button
+      type="button"
+      class="vc-modal-close"
+      aria-label="Close project details"
+      (click)="closeDetails()"
+    >
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+
+    <div class="vc-modal-media">
+      <img [src]="project.imageUrl || 'assets/image/s1.jpg'" [alt]="project.title" />
+    </div>
+
+    <div class="p-4">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <span class="tech-chip">{{ project.category }}</span>
+        <span class="small font-mono text-muted-theme" *ngIf="project.year">{{ project.year }}</span>
+      </div>
+
+      <h2 [id]="'modal-title-' + project.id" class="h4 fw-bold mb-3">{{ project.title }}</h2>
+      <p class="text-secondary-theme">{{ project.description }}</p>
+
+      <div *ngIf="project.highlights?.length" class="mb-4">
+        <h3 class="h6 fw-bold mb-2">Key Highlights</h3>
+        <ul class="vc-modal-list mb-0">
+          <li *ngFor="let item of project.highlights">
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            <span>{{ item }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="mb-4">
+        <h3 class="h6 fw-bold mb-2">Technologies Used</h3>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="tech-chip" *ngFor="let tech of project.technologies">{{ tech }}</span>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a
+          *ngIf="project.githubUrl"
+          [href]="project.githubUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-brand btn-sm"
+        >
+          <i class="fa-brands fa-github" aria-hidden="true"></i>
+          View Repository
+        </a>
+        <a
+          *ngIf="project.liveUrl"
+          [href]="project.liveUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-ghost btn-sm"
+        >
+          <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          Live Demo
+        </a>
+        <button type="button" class="btn-ghost btn-sm" (click)="closeDetails()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

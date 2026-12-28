@@ -18,6 +18,6 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, softcoder');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, ꧁༺ 𝓿𝓲𝓫𝓮𝓬𝓸𝓭𝓮𝓻 ༻꧂r');
   });
 });

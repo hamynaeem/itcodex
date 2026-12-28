@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "softcoder": {
+    "꧁༺ 𝓿𝓲𝓫𝓮𝓬𝓸𝓭𝓮𝓻 ༻꧂r": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -33,6 +33,14 @@
           },
           "configurations": {
             "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              },
               "budgets": [
                 {
                   "type": "initial",
@@ -71,10 +79,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "softcoder:build:production"
+              "buildTarget": "꧁༺ 𝓿𝓲𝓫𝓮𝓬𝓸𝓭𝓮𝓻 ༻꧂r:build:production"
             },
             "development": {
-              "buildTarget": "softcoder:build:development"
+              "buildTarget": "꧁༺ 𝓿𝓲𝓫𝓮𝓬𝓸𝓭𝓮𝓻 ༻꧂r:build:development"
             }
           },
           "defaultConfiguration": "development"

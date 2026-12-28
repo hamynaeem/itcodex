@@ -1,63 +1,38 @@
-# Softcoder
+# Vibecoder — Personal Developer Portfolio
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/9c6afc2a-e54c-41b9-a2c1-004f7371a121/deploy-status)](https://app.netlify.com/projects/itcodex/deploys)
+Personal developer portfolio of **Muhammad Hamza Naeem** (`Full Stack Developer | Flutter Developer | Angular Developer | Firebase Developer`), built with **Angular 21**, **TypeScript**, **Bootstrap 5**, and **Firebase**.
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.3.
+## Features
 
-## Development server
+- **Pages**: Home, About, Skills, Projects (filterable + detail modal), Services, Resume (print/PDF-ready), Contact (Firestore + WhatsApp), Flutter Dev, Angular Dev.
+- **Themes**: Responsive dark and light glassmorphism themes with `localStorage` persistence.
+- **Firebase Backend**: Authentication, Cloud Firestore (`projects`, `contactMessages`, `portfolioInfo`, `admins`), Analytics, and hardened `firestore.rules`.
+- **Protected Admin Dashboard (`/admin`)**: Role-protected via Firebase custom claim `admin: true` or server-managed `admins/{uid}` document. Manage projects (add, edit, delete), view/manage contact messages, edit portfolio info, and inspect Firebase status.
+- **SEO & Accessibility**: Dynamic titles and meta tags, Open Graph metadata, `robots.txt`, `sitemap.xml`, skip link, keyboard focus rings, and reduced-motion support.
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Development
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open `http://localhost:4200/`.
+
+## Production Build
 
 ```bash
-ng generate --help
+npm run build
 ```
 
-## Building
+## Deployment
 
-To build the project run:
-
+### Firebase Hosting & Firestore Rules
 ```bash
-ng build
+firebase login
+npm run build:prod
+firebase deploy --only hosting,firestore:rules
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-# ftecch
-# ftecch
+### Netlify
+Configured via `netlify.toml` (`public/_redirects` handles SPA routing).

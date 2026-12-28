@@ -1,51 +1,380 @@
-<div class="firebase-status-container">
-  <h2>🔥 Firebase Connection Status</h2>
-  
-  <div class="status-grid">
-    <div class="service-status" [class.connected]="firebaseStatus.auth" [class.disconnected]="!firebaseStatus.auth">
-      <h3>🔐 Authentication</h3>
-      <span class="status-badge">{{ firebaseStatus.auth ? 'Connected ✅' : 'Disconnected ❌' }}</span>
+<section class="page-wrapper vc-admin-page">
+  <div class="container">
+    <!-- Top Bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="section-eyebrow mb-2">
+          <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+          Protected Admin Dashboard
+        </span>
+        <h1 class="h2 fw-bold mb-1">Vibecoder Control Panel</h1>
+        <p class="small text-secondary-theme mb-0" *ngIf="userEmail()">
+          Signed in as <strong>{{ userEmail() }}</strong>
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn-ghost btn-sm" (click)="loadDashboardData()" [disabled]="loading()">
+          <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+          Refresh
+        </button>
+        <a routerLink="/home" class="btn-ghost btn-sm">
+          <i class="fa-solid fa-globe" aria-hidden="true"></i>
+          View Site
+        </a>
+        <button type="button" class="btn-ghost btn-sm text-danger" (click)="signOut()">
+          <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+          Sign Out
+        </button>
+      </div>
     </div>
 
-    <div class="service-status" [class.connected]="firebaseStatus.firestore" [class.disconnected]="!firebaseStatus.firestore">
-      <h3>🔥 Firestore</h3>
-      <span class="status-badge">{{ firebaseStatus.firestore ? 'Connected ✅' : 'Disconnected ❌' }}</span>
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="glass-panel p-3 h-100">
+          <span class="small text-muted-theme d-block">Firestore Projects</span>
+          <span class="vc-admin-stat">{{ totalProjects() }}</span>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="glass-panel p-3 h-100">
+          <span class="small text-muted-theme d-block">Featured Projects</span>
+          <span class="vc-admin-stat">{{ featuredProjectsCount() }}</span>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="glass-panel p-3 h-100">
+          <span class="small text-muted-theme d-block">Total Messages</span>
+          <span class="vc-admin-stat">{{ totalMessages() }}</span>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="glass-panel p-3 h-100">
+          <span class="small text-muted-theme d-block">Unread Messages</span>
+          <span class="vc-admin-stat text-warning">{{ unreadMessagesCount() }}</span>
+        </div>
+      </div>
     </div>
 
-    <div class="service-status" [class.connected]="firebaseStatus.analytics" [class.disconnected]="!firebaseStatus.analytics">
-      <h3>📊 Analytics</h3>
-      <span class="status-badge">{{ firebaseStatus.analytics ? 'Connected ✅' : 'Disconnected ❌' }}</span>
+    <!-- Tabs -->
+    <div class="vc-admin-tabs mb-4" role="tablist">
+      <button type="button" class="vc-admin-tab" [class.active]="activeTab() === 'projects'" (click)="setTab('projects')" role="tab">
+        <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+        Projects
+      </button>
+      <button type="button" class="vc-admin-tab" [class.active]="activeTab() === 'messages'" (click)="setTab('messages')" role="tab">
+        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+        Messages
+        <span class="vc-unread-pill" *ngIf="unreadMessagesCount() > 0">{{ unreadMessagesCount() }}</span>
+      </button>
+      <button type="button" class="vc-admin-tab" [class.active]="activeTab() === 'profile'" (click)="setTab('profile')" role="tab">
+        <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+        Portfolio Info
+      </button>
+      <button type="button" class="vc-admin-tab" [class.active]="activeTab() === 'status'" (click)="setTab('status')" role="tab">
+        <i class="fa-solid fa-fire" aria-hidden="true"></i>
+        Firebase Status
+      </button>
     </div>
 
-    <div class="service-status" [class.connected]="firebaseStatus.dataConnect" [class.disconnected]="!firebaseStatus.dataConnect">
-      <h3>📡 Data Connect</h3>
-      <span class="status-badge">{{ firebaseStatus.dataConnect ? 'Connected ✅' : 'Disconnected ❌' }}</span>
+    <!-- Loading Indicator -->
+    <div class="text-center py-5" *ngIf="loading()">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading dashboard...</span>
+      </div>
+    </div>
+
+    <!-- ================= PROJECTS TAB ================= -->
+    <div *ngIf="!loading() && activeTab() === 'projects'">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0">Manage Projects</h2>
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="btn-ghost btn-sm"
+            *ngIf="projects().length === 0"
+            (click)="seedStarterProjects()"
+            [disabled]="saving()"
+          >
+            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+            Import Resume Projects to Firestore
+          </button>
+          <button type="button" class="btn-brand btn-sm" (click)="openNewProjectForm()">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            Add Project
+          </button>
+        </div>
+      </div>
+
+      <!-- Add / Edit Form -->
+      <div class="glass-panel p-4 mb-4" *ngIf="showProjectForm()">
+        <h3 class="h6 fw-bold mb-3">{{ editingProjectId() ? 'Edit Project' : 'New Project' }}</h3>
+        <form [formGroup]="projectForm" (ngSubmit)="saveProject()">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="vc-label">Project Title</label>
+              <input type="text" class="vc-input" formControlName="title" placeholder="e.g., E-Commerce Platform" />
+            </div>
+            <div class="col-md-3">
+              <label class="vc-label">Category</label>
+              <select class="vc-select" formControlName="category">
+                <option value="Full Stack">Full Stack</option>
+                <option value="Web">Web</option>
+                <option value="Mobile">Mobile</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="vc-label">Year / Period</label>
+              <input type="text" class="vc-input" formControlName="year" placeholder="2025" />
+            </div>
+            <div class="col-12">
+              <label class="vc-label">Short Summary</label>
+              <input type="text" class="vc-input" formControlName="summary" placeholder="One-line summary shown on cards" />
+            </div>
+            <div class="col-12">
+              <label class="vc-label">Full Description</label>
+              <textarea rows="3" class="vc-textarea" formControlName="description"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="vc-label">Technologies (comma-separated)</label>
+              <input type="text" class="vc-input" formControlName="technologiesText" placeholder="Flutter, Angular, Firebase" />
+            </div>
+            <div class="col-md-6">
+              <label class="vc-label">Image Path / URL</label>
+              <input type="text" class="vc-input" formControlName="imageUrl" placeholder="assets/image/s1.jpg" />
+            </div>
+            <div class="col-md-6">
+              <label class="vc-label">GitHub URL (optional)</label>
+              <input type="url" class="vc-input" formControlName="githubUrl" placeholder="https://github.com/..." />
+            </div>
+            <div class="col-md-6">
+              <label class="vc-label">Live Demo URL (optional)</label>
+              <input type="url" class="vc-input" formControlName="liveUrl" placeholder="https://..." />
+            </div>
+            <div class="col-12">
+              <label class="vc-label">Key Highlights (one per line, optional)</label>
+              <textarea rows="3" class="vc-textarea" formControlName="highlightsText"></textarea>
+            </div>
+            <div class="col-md-3">
+              <label class="vc-label">Sort Order</label>
+              <input type="number" class="vc-input" formControlName="order" min="1" />
+            </div>
+            <div class="col-md-9 d-flex align-items-end pb-2">
+              <div class="form-check">
+                <input id="proj-featured" type="checkbox" class="form-check-input" formControlName="featured" />
+                <label for="proj-featured" class="form-check-label ms-2">Feature on Home page</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit" class="btn-brand btn-sm" [disabled]="saving()">
+              <span class="spinner-border spinner-border-sm" *ngIf="saving()" aria-hidden="true"></span>
+              {{ editingProjectId() ? 'Save Changes' : 'Create Project' }}
+            </button>
+            <button type="button" class="btn-ghost btn-sm" (click)="cancelProjectForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Empty State -->
+      <div class="glass-panel p-5 text-center" *ngIf="projects().length === 0 && !showProjectForm()">
+        <i class="fa-solid fa-folder-open fa-2x text-muted-theme mb-3" aria-hidden="true"></i>
+        <h3 class="h6 fw-bold">No projects stored in Firestore yet</h3>
+        <p class="small text-secondary-theme mb-3">
+          The public portfolio displays your verified resume projects until you import or create documents in Firestore.
+        </p>
+        <button type="button" class="btn-brand btn-sm" (click)="seedStarterProjects()" [disabled]="saving()">
+          Import Resume Projects
+        </button>
+      </div>
+
+      <!-- Projects Table -->
+      <div class="d-grid gap-3" *ngIf="projects().length > 0">
+        <div class="glass-panel p-3 p-md-4" *ngFor="let project of projects()">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h3 class="h6 fw-bold mb-0">{{ project.title }}</h3>
+                <span class="tech-chip">{{ project.category }}</span>
+                <span class="badge bg-success-subtle text-success" *ngIf="project.featured">Featured</span>
+              </div>
+              <p class="small text-secondary-theme mb-2">{{ project.summary }}</p>
+              <div class="d-flex flex-wrap gap-1">
+                <span class="tech-chip" *ngFor="let t of project.technologies">{{ t }}</span>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn-ghost btn-sm" (click)="editProject(project)">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                Edit
+              </button>
+              <button type="button" class="btn-ghost btn-sm text-danger" (click)="deleteProject(project)">
+                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MESSAGES TAB ================= -->
+    <div *ngIf="!loading() && activeTab() === 'messages'">
+      <h2 class="h5 fw-bold mb-3">Contact Messages</h2>
+
+      <div class="glass-panel p-5 text-center" *ngIf="messages().length === 0">
+        <i class="fa-solid fa-inbox fa-2x text-muted-theme mb-3" aria-hidden="true"></i>
+        <h3 class="h6 fw-bold mb-1">Inbox is empty</h3>
+        <p class="small text-secondary-theme mb-0">
+          Messages submitted through the Contact page will appear here.
+        </p>
+      </div>
+
+      <div class="d-grid gap-3" *ngIf="messages().length > 0">
+        <article class="glass-panel p-4" [class.vc-msg-unread]="!msg.read" *ngFor="let msg of messages()">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <h3 class="h6 fw-bold mb-0">{{ msg.subject }}</h3>
+                <span class="badge bg-warning-subtle text-warning" *ngIf="!msg.read">Unread</span>
+              </div>
+              <p class="small text-secondary-theme mb-0">
+                From <strong>{{ msg.name }}</strong> &lt;{{ msg.email }}&gt; &middot; {{ formatDate(msg.createdAt) }}
+              </p>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn-ghost btn-sm" (click)="toggleMessageRead(msg)">
+                <i class="fa-solid" [ngClass]="msg.read ? 'fa-envelope' : 'fa-envelope-open'" aria-hidden="true"></i>
+                {{ msg.read ? 'Mark Unread' : 'Mark Read' }}
+              </button>
+              <button type="button" class="btn-ghost btn-sm text-danger" (click)="deleteMessage(msg)">
+                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                Delete
+              </button>
+            </div>
+          </div>
+          <p class="mb-0 vc-msg-body">{{ msg.message }}</p>
+        </article>
+      </div>
+    </div>
+
+    <!-- ================= PROFILE TAB ================= -->
+    <div *ngIf="!loading() && activeTab() === 'profile'">
+      <div class="glass-panel p-4 p-md-5">
+        <h2 class="h5 fw-bold mb-1">Portfolio Information</h2>
+        <p class="small text-secondary-theme mb-4">Updates are stored in <code>portfolioInfo/main</code> and reflected across the site.</p>
+
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="vc-label">Brand Name</label>
+              <input type="text" class="vc-input" formControlName="brandName" />
+            </div>
+            <div class="col-md-4">
+              <label class="vc-label">Full Name</label>
+              <input type="text" class="vc-input" formControlName="fullName" />
+            </div>
+            <div class="col-md-4">
+              <label class="vc-label">Availability</label>
+              <input type="text" class="vc-input" formControlName="availability" />
+            </div>
+            <div class="col-12">
+              <label class="vc-label">Professional Title</label>
+              <input type="text" class="vc-input" formControlName="roleTitle" />
+            </div>
+            <div class="col-12">
+              <label class="vc-label">Hero Tagline</label>
+              <textarea rows="2" class="vc-textarea" formControlName="tagline"></textarea>
+            </div>
+            <div class="col-12">
+              <label class="vc-label">Biography</label>
+              <textarea rows="3" class="vc-textarea" formControlName="bio"></textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="vc-label">Email</label>
+              <input type="email" class="vc-input" formControlName="email" />
+            </div>
+            <div class="col-md-4">
+              <label class="vc-label">Phone</label>
+              <input type="text" class="vc-input" formControlName="phone" />
+            </div>
+            <div class="col-md-4">
+              <label class="vc-label">WhatsApp Number (digits only)</label>
+              <input type="text" class="vc-input" formControlName="whatsappNumber" />
+            </div>
+            <div class="col-md-6">
+              <label class="vc-label">Location</label>
+              <input type="text" class="vc-input" formControlName="location" />
+            </div>
+            <div class="col-md-6">
+              <label class="vc-label">Timezone</label>
+              <input type="text" class="vc-input" formControlName="timezone" />
+            </div>
+            <div class="col-md-6">
+              <label class="vc-label">GitHub URL</label>
+              <input type="url" class="vc-input" formControlName="githubUrl" />
+            </div>
+            <div class="col-md-6">
+              <label class="vc-label">LinkedIn URL</label>
+              <input type="url" class="vc-input" formControlName="linkedinUrl" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-brand mt-4" [disabled]="saving()">
+            <span class="spinner-border spinner-border-sm" *ngIf="saving()" aria-hidden="true"></span>
+            <i class="fa-solid fa-floppy-disk" *ngIf="!saving()" aria-hidden="true"></i>
+            Save Portfolio Info
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================= FIREBASE STATUS TAB ================= -->
+    <div *ngIf="!loading() && activeTab() === 'status'">
+      <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-panel p-4 text-center">
+            <h3 class="h6 fw-bold mb-2">Authentication</h3>
+            <span class="badge" [ngClass]="firebaseStatus().auth ? 'bg-success' : 'bg-danger'">
+              {{ firebaseStatus().auth ? 'Connected' : 'Disconnected' }}
+            </span>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-panel p-4 text-center">
+            <h3 class="h6 fw-bold mb-2">Cloud Firestore</h3>
+            <span class="badge" [ngClass]="firebaseStatus().firestore ? 'bg-success' : 'bg-danger'">
+              {{ firebaseStatus().firestore ? 'Connected' : 'Disconnected' }}
+            </span>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-panel p-4 text-center">
+            <h3 class="h6 fw-bold mb-2">Analytics</h3>
+            <span class="badge" [ngClass]="firebaseStatus().analytics ? 'bg-success' : 'bg-danger'">
+              {{ firebaseStatus().analytics ? 'Connected' : 'Disconnected' }}
+            </span>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-panel p-4 text-center">
+            <h3 class="h6 fw-bold mb-2">Data Connect</h3>
+            <span class="badge" [ngClass]="firebaseStatus().dataConnect ? 'bg-success' : 'bg-danger'">
+              {{ firebaseStatus().dataConnect ? 'Connected' : 'Disconnected' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel p-4">
+        <h2 class="h6 fw-bold mb-3">Connected Firebase Project</h2>
+        <p class="small mb-1"><strong>Project ID:</strong> <code>{{ firebaseStatus().projectId }}</code></p>
+        <p class="small mb-0"><strong>App Name:</strong> <code>{{ firebaseStatus().appName }}</code></p>
+      </div>
     </div>
   </div>
-
-  <div class="project-info" *ngIf="firebaseStatus.projectId">
-    <h3>📋 Project Information</h3>
-    <p><strong>Project ID:</strong> {{ firebaseStatus.projectId }}</p>
-    <p><strong>App Name:</strong> {{ firebaseStatus.appName }}</p>
-  </div>
-
-  <div class="actions">
-    <button class="btn-primary" (click)="checkFirebaseConnection()">
-      🔄 Refresh Connection Status
-    </button>
-    <button class="btn-secondary" (click)="testFirebaseServices()">
-      🧪 Test Firebase Services
-    </button>
-  </div>
-
-  <div class="instructions">
-    <h3>📝 How to Check Connection:</h3>
-    <ol>
-      <li>Open browser Developer Tools (F12)</li>
-      <li>Go to the Console tab</li>
-      <li>Look for Firebase connection logs starting with ✅ or ❌</li>
-      <li>Click the "Test Firebase Services" button above</li>
-      <li>Check the console for detailed connection information</li>
-    </ol>
-  </div>
-</div>
+</section>

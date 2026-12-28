@@ -1,17 +1,58 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
+
 <head>
   <meta charset="utf-8">
-  <title>Softcoder</title>
+  <title>Vibecoder | Muhammad Hamza Naeem — Full Stack Developer</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="assets/image/soft.jpg">
+  <meta name="description"
+    content="Vibecoder is the personal developer portfolio of Muhammad Hamza Naeem — Full Stack Developer, Flutter Developer, Angular Developer, and Firebase Developer building modern mobile and web applications.">
+  <meta name="keywords"
+    content="Vibecoder, Muhammad Hamza Naeem, Full Stack Developer, Flutter Developer, Angular Developer, Firebase Developer, Dart, TypeScript, Web Development, Mobile App Development, Pakistan">
+  <meta name="author" content="Muhammad Hamza Naeem">
+  <meta name="theme-color" content="#0b1120">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vibecoder | Muhammad Hamza Naeem — Full Stack Developer">
+  <meta property="og:description"
+    content="Full Stack Developer specializing in Flutter, Angular, TypeScript, Firebase, and REST APIs. Explore projects, skills, services, and resume.">
+  <meta property="og:site_name" content="Vibecoder">
+  <meta property="og:image" content="assets/image/1.jpg">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vibecoder | Muhammad Hamza Naeem — Full Stack Developer">
+  <meta name="twitter:description"
+    content="Full Stack Developer | Flutter Developer | Angular Developer | Firebase Developer.">
+  <meta name="twitter:image" content="assets/image/1.jpg">
+
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('vibecoder-theme');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
 </head>
+
 <body>
   <app-root></app-root>
 </body>
+
 </html>

@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: verifies administrator privileges via custom claim OR server-managed admins/{uid} doc
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin' &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active != false
+        )
+      );
+    }
+
+    // Helper: validates non-empty bounded string
+    function isValidString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    // Admin registry: user may read only their own doc to check role; client writes strictly forbidden
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Public portfolio projects: anyone can read; only admins can create, update, or delete
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public portfolio profile info: anyone can read; only admins can modify
+    match /portfolioInfo/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Contact form submissions: schema-validated create; NO public read, update, or delete
+    match /contactMessages/{messageId} {
+      allow create: if
+        request.resource.data.keys().hasAll(['name', 'email', 'subject', 'message', 'read', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly(['name', 'email', 'subject', 'message', 'read', 'createdAt', 'updatedAt']) &&
+        isValidString(request.resource.data.name, 2, 100) &&
+        isValidString(request.resource.data.email, 5, 150) &&
+        request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        isValidString(request.resource.data.subject, 3, 140) &&
+        isValidString(request.resource.data.message, 10, 2000) &&
+        request.resource.data.read == false &&
+        request.resource.data.createdAt is timestamp &&
+        request.resource.data.updatedAt is timestamp;
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // User profile documents: owner or admin only
+    match /users/{uid} {
+      allow read, update: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create, delete: if isAdmin();
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

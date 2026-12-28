@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /firebase
+Disallow: /Firebase
+Disallow: /login
+Disallow: /user
+
+Sitemap: https://itcodex.netlify.app/sitemap.xml
