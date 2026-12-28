@@ -24,6 +24,7 @@ export class Home implements OnInit {
 
   readonly profile = signal<PortfolioProfile>(DEFAULT_PROFILE);
   readonly featuredProjects = signal<ProjectItem[]>([]);
+  readonly totalProjectsCount = signal(0);
   readonly skillCategories = SKILL_CATEGORIES;
   readonly services = SERVICE_OFFERINGS.slice(0, 6);
   readonly experience = EXPERIENCE_ITEMS;
@@ -41,7 +42,34 @@ export class Home implements OnInit {
     ]);
 
     this.profile.set(profileData);
+    this.totalProjectsCount.set(projectsResult.items.length);
     const featured = projectsResult.items.filter((p) => p.featured);
     this.featuredProjects.set((featured.length ? featured : projectsResult.items).slice(0, 3));
+  }
+
+  getCategoryIcon(category: ProjectItem['category']): string {
+    switch (category) {
+      case 'Mobile':
+        return 'fa-solid fa-mobile-screen-button';
+      case 'Web':
+        return 'fa-solid fa-globe';
+      case 'Full Stack':
+        return 'fa-solid fa-layer-group';
+      default:
+        return 'fa-solid fa-code';
+    }
+  }
+
+  getCoverClass(category: ProjectItem['category']): string {
+    switch (category) {
+      case 'Mobile':
+        return 'vc-cover-mobile';
+      case 'Web':
+        return 'vc-cover-web';
+      case 'Full Stack':
+        return 'vc-cover-fullstack';
+      default:
+        return 'vc-cover-other';
+    }
   }
 }

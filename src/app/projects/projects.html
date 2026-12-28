@@ -1,20 +1,37 @@
 <section class="page-wrapper">
   <div class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-4 mb-5 animate-fade-up">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-4 mb-4 animate-fade-up">
       <div>
         <span class="section-eyebrow">
-          <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
-          Projects
+          <i class="fa-brands fa-github" aria-hidden="true"></i>
+          GitHub Portfolio
         </span>
         <h1 class="section-heading">
-          Selected <span class="text-gradient">Work</span>
+          All Public <span class="text-gradient">Projects</span>
         </h1>
         <p class="section-lead mb-0">
-          Real-world applications built across mobile, web, and full stack architectures.
+          Complete collection of {{ projects().length }} public repositories from
+          <a href="https://github.com/hamynaeem" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">
+            github.com/hamynaeem
+          </a>
+          across Flutter, Angular, TypeScript, Firebase, PHP, and Python.
         </p>
       </div>
 
-      <!-- Category Filter -->
+      <a
+        href="https://github.com/hamynaeem?tab=repositories"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-ghost btn-sm"
+      >
+        <i class="fa-brands fa-github" aria-hidden="true"></i>
+        View GitHub Profile
+      </a>
+    </div>
+
+    <!-- Search + Category Filters -->
+    <div class="glass-panel p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
       <div class="vc-filter-group" role="tablist" aria-label="Filter projects by category">
         <button
           type="button"
@@ -26,6 +43,28 @@
           [attr.aria-selected]="activeCategory() === category"
         >
           {{ category }}
+          <span class="vc-filter-count">{{ categoryCounts()[category] }}</span>
+        </button>
+      </div>
+
+      <div class="vc-search-wrap">
+        <i class="fa-solid fa-magnifying-glass vc-search-icon" aria-hidden="true"></i>
+        <input
+          type="search"
+          class="vc-input vc-search-input"
+          placeholder="Search name or tech (e.g. Flutter, Angular)..."
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          aria-label="Search projects"
+        />
+        <button
+          type="button"
+          class="vc-search-clear"
+          *ngIf="searchQuery()"
+          (click)="clearSearch()"
+          aria-label="Clear search"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
     </div>
@@ -41,28 +80,42 @@
     <!-- Empty State -->
     <div class="glass-panel p-5 text-center" *ngIf="!loading() && filteredProjects().length === 0">
       <i class="fa-solid fa-box-open fa-2x text-muted-theme mb-3" aria-hidden="true"></i>
-      <h2 class="h5">No projects in this category yet</h2>
-      <p class="small text-secondary-theme mb-3">Try selecting another category to view available work.</p>
-      <button type="button" class="btn-ghost btn-sm" (click)="setCategory('All')">Show All Projects</button>
+      <h2 class="h5">No matching projects found</h2>
+      <p class="small text-secondary-theme mb-3">Try clearing your search or choosing another category.</p>
+      <div class="d-flex justify-content-center gap-2">
+        <button type="button" class="btn-ghost btn-sm" (click)="setCategory('All'); clearSearch()">Reset Filters</button>
+      </div>
     </div>
 
     <!-- Projects Grid -->
     <div class="row g-4" *ngIf="!loading() && filteredProjects().length > 0">
       <div class="col-lg-4 col-md-6" *ngFor="let project of filteredProjects()">
         <article class="glass-panel glass-panel-hover vc-proj-card h-100">
-          <div class="vc-proj-image">
+          <!-- Crisp Gradient Cover Header (or custom image if added via Admin) -->
+          <div class="vc-proj-cover" [ngClass]="project.imageUrl ? '' : getCoverClass(project.category)">
             <img
-              [src]="project.imageUrl || 'assets/image/s1.jpg'"
+              *ngIf="project.imageUrl"
+              [src]="project.imageUrl"
               [alt]="project.title + ' screenshot'"
+              class="vc-proj-img"
               loading="lazy"
             />
+            <ng-container *ngIf="!project.imageUrl">
+              <div class="vc-cover-pattern" aria-hidden="true"></div>
+              <div class="vc-cover-content">
+                <span class="vc-cover-icon">
+                  <i [class]="getCategoryIcon(project.category)" aria-hidden="true"></i>
+                </span>
+                <span class="vc-cover-lang font-mono">{{ project.technologies[0] }}</span>
+              </div>
+            </ng-container>
             <span class="vc-proj-cat">{{ project.category }}</span>
           </div>
 
           <div class="p-4 d-flex flex-column flex-grow-1">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
               <h2 class="h5 mb-0">{{ project.title }}</h2>
-              <span class="small font-mono text-muted-theme" *ngIf="project.year">{{ project.year }}</span>
+              <span class="small font-mono text-muted-theme text-nowrap" *ngIf="project.year">{{ project.year }}</span>
             </div>
 
             <p class="small text-secondary-theme mb-3">{{ project.summary }}</p>
@@ -84,17 +137,17 @@
                 class="btn-ghost btn-sm"
               >
                 <i class="fa-brands fa-github" aria-hidden="true"></i>
-                Code
+                GitHub
               </a>
               <a
                 *ngIf="project.liveUrl"
                 [href]="project.liveUrl"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-ghost btn-sm"
+                class="btn-ghost btn-sm vc-live-btn"
               >
                 <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                Live Demo
+                Live
               </a>
             </div>
           </div>
@@ -135,8 +188,14 @@
       <i class="fa-solid fa-xmark" aria-hidden="true"></i>
     </button>
 
-    <div class="vc-modal-media">
-      <img [src]="project.imageUrl || 'assets/image/s1.jpg'" [alt]="project.title" />
+    <div class="vc-modal-media" [ngClass]="project.imageUrl ? '' : getCoverClass(project.category)">
+      <img *ngIf="project.imageUrl" [src]="project.imageUrl" [alt]="project.title" />
+      <div *ngIf="!project.imageUrl" class="vc-cover-content vc-cover-content-lg">
+        <span class="vc-cover-icon">
+          <i [class]="getCategoryIcon(project.category)" aria-hidden="true"></i>
+        </span>
+        <span class="vc-cover-title-preview">{{ project.title }}</span>
+      </div>
     </div>
 
     <div class="p-4">
@@ -174,7 +233,7 @@
           class="btn-brand btn-sm"
         >
           <i class="fa-brands fa-github" aria-hidden="true"></i>
-          View Repository
+          View on GitHub
         </a>
         <a
           *ngIf="project.liveUrl"

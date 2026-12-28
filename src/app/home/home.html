@@ -81,8 +81,8 @@
             </div>
             <div class="col-6">
               <div class="vc-stat-box">
-                <span class="vc-stat-value">{{ featuredProjects().length }}</span>
-                <span class="vc-stat-label">Featured Projects</span>
+                <span class="vc-stat-value">{{ totalProjectsCount() }}</span>
+                <span class="vc-stat-label">GitHub Projects</span>
               </div>
             </div>
           </div>
@@ -144,7 +144,7 @@
         </p>
       </div>
       <a routerLink="/projects" class="btn-ghost">
-        View All Projects
+        View All {{ totalProjectsCount() }} Projects
         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
       </a>
     </div>
@@ -152,18 +152,28 @@
     <div class="row g-4">
       <div class="col-lg-4 col-md-6" *ngFor="let project of featuredProjects()">
         <article class="glass-panel glass-panel-hover vc-project-card h-100">
-          <div class="vc-project-media">
+          <div class="vc-project-cover" [ngClass]="project.imageUrl ? '' : getCoverClass(project.category)">
             <img
-              [src]="project.imageUrl || 'assets/image/s1.jpg'"
+              *ngIf="project.imageUrl"
+              [src]="project.imageUrl"
               [alt]="project.title + ' preview'"
               loading="lazy"
             />
+            <ng-container *ngIf="!project.imageUrl">
+              <div class="vc-cover-pattern" aria-hidden="true"></div>
+              <div class="vc-cover-content">
+                <span class="vc-cover-icon">
+                  <i [class]="getCategoryIcon(project.category)" aria-hidden="true"></i>
+                </span>
+                <span class="vc-cover-lang font-mono">{{ project.technologies[0] }}</span>
+              </div>
+            </ng-container>
             <span class="vc-project-badge">{{ project.category }}</span>
           </div>
           <div class="p-4 d-flex flex-column flex-grow-1">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
               <h3 class="h5 mb-0">{{ project.title }}</h3>
-              <span class="small font-mono text-muted-theme" *ngIf="project.year">{{ project.year }}</span>
+              <span class="small font-mono text-muted-theme text-nowrap" *ngIf="project.year">{{ project.year }}</span>
             </div>
             <p class="small text-secondary-theme mb-3">{{ project.summary }}</p>
             <div class="d-flex flex-wrap gap-1 mb-4">
@@ -183,6 +193,16 @@
               >
                 <i class="fa-brands fa-github" aria-hidden="true"></i>
                 GitHub
+              </a>
+              <a
+                *ngIf="project.liveUrl"
+                [href]="project.liveUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-ghost btn-sm"
+              >
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                Live
               </a>
             </div>
           </div>

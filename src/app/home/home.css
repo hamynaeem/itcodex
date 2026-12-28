@@ -144,22 +144,79 @@
   flex-direction: column;
 }
 
-.vc-project-media {
+.vc-project-cover {
   position: relative;
-  aspect-ratio: 16 / 10;
+  height: 152px;
   overflow: hidden;
-  background: var(--bg-elevated);
+  display: flex;
+  align-items: center;
+  padding: 1.25rem;
 }
 
-.vc-project-media img {
+.vc-project-cover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.35s ease;
 }
 
-.vc-project-card:hover .vc-project-media img {
+.vc-project-card:hover .vc-project-cover img {
   transform: scale(1.04);
+}
+
+.vc-cover-fullstack {
+  background: linear-gradient(135deg, #312e81 0%, #0e7490 100%);
+}
+
+.vc-cover-mobile {
+  background: linear-gradient(135deg, #0369a1 0%, #2563eb 100%);
+}
+
+.vc-cover-web {
+  background: linear-gradient(135deg, #4338ca 0%, #7c3aed 100%);
+}
+
+.vc-cover-other {
+  background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%);
+}
+
+.vc-cover-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.55;
+}
+
+.vc-cover-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.vc-cover-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vc-cover-lang {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.04em;
 }
 
 .vc-project-badge {

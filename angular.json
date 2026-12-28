@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "꧁༺ 𝓿𝓲𝓫𝓮𝓬𝓸𝓭𝓮𝓻 ༻꧂r": {
+    "vibecoder": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -79,10 +79,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "꧁༺ 𝓿𝓲𝓫𝓮𝓬𝓸𝓭𝓮𝓻 ༻꧂r:build:production"
+              "buildTarget": "vibecoder:build:production"
             },
             "development": {
-              "buildTarget": "꧁༺ 𝓿𝓲𝓫𝓮𝓬𝓸𝓭𝓮𝓻 ༻꧂r:build:development"
+              "buildTarget": "vibecoder:build:development"
             }
           },
           "defaultConfiguration": "development"

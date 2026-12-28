@@ -3,7 +3,7 @@
     "rules": "firestore.rules"
   },
   "hosting": {
-    "public": "dist/꧁༺ 𝓿𝓲𝓫𝓮𝓬𝓸𝓭𝓮𝓻 ༻꧂r/browser",
+    "public": "dist/vibecoder/browser",
     "ignore": [
       "firebase.json",
       "**/.*",
