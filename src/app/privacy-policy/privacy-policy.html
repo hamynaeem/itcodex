@@ -1,0 +1,170 @@
+<section class="page-wrapper">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <!-- Header -->
+        <div class="mb-4 animate-fade-up">
+          <a routerLink="/home" class="small text-decoration-none d-inline-flex align-items-center gap-2 mb-3">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            Back to Portfolio
+          </a>
+          <div>
+            <span class="section-eyebrow">
+              <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              Legal &amp; Privacy
+            </span>
+          </div>
+          <h1 class="section-heading">
+            {{ appName }} &ndash; <span class="text-gradient">Privacy Policy</span>
+          </h1>
+          <div class="d-flex flex-wrap gap-3 small text-secondary-theme mt-3">
+            <span><strong>Effective Date:</strong> {{ effectiveDate }}</span>
+            <span><strong>Application:</strong> {{ appName }}</span>
+            <span><strong>Developer:</strong> {{ developer }}</span>
+          </div>
+        </div>
+
+        <!-- Policy Content Card -->
+        <article class="glass-panel p-4 p-md-5 vc-policy-card">
+          <section class="vc-policy-section">
+            <h2>1. Introduction</h2>
+            <p>
+              TrackPro Vault is a secure document management application designed to help users store, organize, access, and back up their personal documents.
+            </p>
+            <p class="mb-0">
+              We respect your privacy and are committed to protecting your personal information.
+            </p>
+          </section>
+
+          <section class="vc-policy-section">
+            <h2>2. Information We Collect</h2>
+            <p>Depending on the features you use, TrackPro Vault may process:</p>
+            <ul class="vc-policy-list">
+              <li>Account information, including email address and Firebase user ID.</li>
+              <li>Authentication information through Firebase Authentication.</li>
+              <li>Documents, PDF files, and images imported by users.</li>
+              <li>Application settings and preferences.</li>
+              <li>Backup files uploaded to Cloudflare R2.</li>
+              <li>Technical information required for application functionality.</li>
+            </ul>
+          </section>
+
+          <section class="vc-policy-section">
+            <h2>3. How We Use Your Information</h2>
+            <p>Information is processed to:</p>
+            <ul class="vc-policy-list">
+              <li>Provide account registration and login.</li>
+              <li>Manage and organize documents.</li>
+              <li>Enable document backup and restoration.</li>
+              <li>Synchronize supported account and backup information.</li>
+              <li>Maintain application security.</li>
+              <li>Improve application functionality.</li>
+            </ul>
+          </section>
+
+          <section class="vc-policy-section">
+            <h2>4. Data Storage and Security</h2>
+            <p>TrackPro Vault uses:</p>
+            <ul class="vc-policy-list">
+              <li><strong>SQLite:</strong> Local application data storage.</li>
+              <li><strong>Firebase Authentication:</strong> User authentication.</li>
+              <li><strong>Cloudflare R2:</strong> Cloud backup storage.</li>
+            </ul>
+            <p>
+              Cloud backups are protected using <strong>AES-256-GCM</strong> encryption where implemented by the application.
+            </p>
+            <p class="mb-0">
+              We take reasonable security measures to protect user information against unauthorized access.
+            </p>
+          </section>
+
+          <section class="vc-policy-section">
+            <h2>5. Third-Party Services</h2>
+            <p>TrackPro Vault uses third-party infrastructure:</p>
+            <ul class="vc-policy-list">
+              <li>Google Firebase Authentication.</li>
+              <li>Cloudflare R2 storage.</li>
+            </ul>
+            <p>These services may process information according to their respective privacy policies:</p>
+            <ul class="vc-policy-list">
+              <li>
+                Firebase:
+                <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">
+                  https://firebase.google.com/support/privacy
+                </a>
+              </li>
+              <li>
+                Cloudflare:
+                <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">
+                  https://www.cloudflare.com/privacypolicy/
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="vc-policy-section">
+            <h2>6. Document Privacy</h2>
+            <p>
+              Documents and images imported into TrackPro Vault are intended for private user storage.
+            </p>
+            <p class="mb-0">
+              The application does not intentionally publish personal documents publicly. Cloud backup functionality is used to store backups associated with the user's account.
+            </p>
+          </section>
+
+          <section class="vc-policy-section">
+            <h2>7. Data Retention and Deletion</h2>
+            <p>
+              Users may remove documents stored within the application.
+            </p>
+            <p>
+              Cloud backup copies may remain in Cloudflare R2 until deleted through the applicable backup management functionality.
+            </p>
+            <p class="mb-0">
+              Account and associated data deletion requests can be submitted using the contact information below.
+            </p>
+          </section>
+
+          <section class="vc-policy-section">
+            <h2>8. Permissions</h2>
+            <p>Depending on the features used, the application may request:</p>
+            <ul class="vc-policy-list">
+              <li>Camera access for document scanning.</li>
+              <li>Photos and media access for importing documents.</li>
+              <li>File access for document management.</li>
+              <li>Internet access for authentication and cloud backup.</li>
+            </ul>
+            <p class="mb-0">Permissions are used to provide the relevant application features.</p>
+          </section>
+
+          <section class="vc-policy-section">
+            <h2>9. Children's Privacy</h2>
+            <p class="mb-0">
+              TrackPro Vault is not specifically designed to collect personal information from children. We do not knowingly collect personal information from children without appropriate authorization.
+            </p>
+          </section>
+
+          <section class="vc-policy-section">
+            <h2>10. Changes to This Privacy Policy</h2>
+            <p class="mb-0">
+              We may update this Privacy Policy when application features or privacy practices change. Updated policies will be published on this page.
+            </p>
+          </section>
+
+          <section class="vc-policy-section mb-0">
+            <h2>11. Contact Information</h2>
+            <p>For privacy-related questions or data deletion requests:</p>
+            <div class="vc-policy-contact">
+              <p class="mb-1"><strong>Developer:</strong> {{ developer }}</p>
+              <p class="mb-1">
+                <strong>Email:</strong>
+                <a [href]="'mailto:' + supportEmail">{{ supportEmail }}</a>
+              </p>
+              <p class="mb-0"><strong>Privacy Policy:</strong> {{ appName }}</p>
+            </div>
+          </section>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>

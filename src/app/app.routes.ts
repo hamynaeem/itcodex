@@ -6,6 +6,7 @@ import { Projects } from './projects/projects';
 import { Services } from './services/services';
 import { Resume } from './resume/resume';
 import { Contact } from './contact/contact';
+import { PrivacyPolicy } from './privacy-policy/privacy-policy';
 import { Flutter } from './flutter/flutter';
 import { Website } from './website/website';
 import { User } from './user/user';
@@ -23,6 +24,9 @@ export const routes: Routes = [
   { path: 'services', component: Services },
   { path: 'resume', component: Resume },
   { path: 'contact', component: Contact },
+  { path: 'privacy-policy', component: PrivacyPolicy },
+  { path: 'trackpro-vault/privacy-policy', component: PrivacyPolicy },
+  { path: 'privacy', redirectTo: 'privacy-policy', pathMatch: 'full' },
 
   // Focused capability pages (preserved from existing app)
   { path: 'flutter', component: Flutter },
